@@ -1,0 +1,20 @@
+# Versi minimum. Setelah model final dibuat, samakan versi scikit-learn dan timm
+# dengan yang tercatat di models/final_config.json (file joblib peka terhadap versi).
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+pillow>=10.0
+matplotlib>=3.7
+nltk>=3.8
+torch>=2.0
+torchvision>=0.15
+timm>=0.9
+streamlit>=1.30
+pytest>=7.4
+
+# hanya untuk notebook
+wordcloud
+libarchive-c
+# opsional: DistilBERT dan BLIP di S4
+transformers>=4.30
