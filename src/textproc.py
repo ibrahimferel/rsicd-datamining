@@ -44,3 +44,35 @@ except Exception:
             return w[:-1]
         return w
     LEMMA = 'aturan sederhana (hapus akhiran jamak)'
+
+
+def clean(s):
+    """Huruf kecil, buang angka dan tanda baca, rapikan spasi."""
+    return re.sub(r'\s+', ' ', re.sub(r'[^a-z\s]', ' ', str(s).lower())).strip()
+
+
+def has_class_word(text, label=None):
+    """True bila teks memuat nama kelas (kelas tertentu bila label diberikan, atau kelas mana pun)."""
+    t = clean(text)
+    if label is None:
+        return bool(KW_RE.search(t))
+    return any(re.search(rf'\b{re.escape(k)}(s|es)?\b', t) for k in CLASS_KEYWORDS[label])
+
+
+TEXT_LEVELS = {'A_asli': 'lowercase + hapus tanda baca, 5 caption digabung apa adanya',
+               'B_dedup': 'A + hapus caption duplikat per citra',
+               'C_stop_lemma': 'B + stopword removal + lemmatization',
+               'D_masking': 'C + masking nama kelas'}
+
+
+def preprocess(captions, level='D_masking'):
+    """Ubah daftar caption satu citra menjadi satu teks sesuai level preprocessing."""
+    caps = [clean(c) for c in captions if str(c).strip()]
+    if level != 'A_asli':
+        caps = list(dict.fromkeys(caps))
+    text = ' '.join(caps)
+    if level in ('C_stop_lemma', 'D_masking'):
+        text = ' '.join(lemma(w) for w in text.split() if w not in STOPWORDS)
+    if level == 'D_masking':
+        text = KW_RE.sub(MASK, text)
+    return text
