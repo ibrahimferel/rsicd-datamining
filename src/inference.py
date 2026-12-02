@@ -55,3 +55,9 @@ def predict(img, art, n_caps=3):
     p_txt = predict_text_proba(art.text_model, [caps], k, art.cfg['text_level'])
     p = combine(art.cfg['method'], p_img, p_txt, art.cfg.get('w_img'), art.meta)
     return {'p_final': p[0], 'p_img': p_img[0], 'p_txt': p_txt[0], 'captions': caps}
+
+
+def top_k(p, classes, k=3):
+    """k kelas dengan probabilitas tertinggi: daftar (nama kelas, probabilitas)."""
+    order = np.argsort(-np.asarray(p))[:k]
+    return [(classes[i], float(p[i])) for i in order]
