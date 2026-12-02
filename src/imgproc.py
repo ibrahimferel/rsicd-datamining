@@ -1,0 +1,43 @@
+"""Praproses citra RSICD dan ekstraksi fitur CNN.
+
+Salinan dari bagian "4. Fungsi model citra" pada notebooks/rsicd-data-mining.ipynb.
+Path dan device dijadikan parameter supaya bisa dipakai juga oleh aplikasi.
+"""
+import random
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import timm
+import torch
+from PIL import Image
+from torchvision import transforms as T
+
+MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)   # statistik ImageNet
+
+
+class RandomRot90:
+    """Putar citra 0, 90, 180, atau 270 derajat secara acak."""
+
+    def __call__(self, img):
+        k = random.randint(0, 3)
+        return img.rotate(90 * k) if k else img
+
+
+AUG_LEVELS = {'A_tanpa_aug': 'resize + normalisasi saja',
+              'B_flip': 'flip horizontal & vertikal',
+              'C_geometri': 'flip + rotasi 90/180/270 + random resized crop',
+              'D_lengkap': 'C + perubahan brightness/contrast'}
+
+
+def get_transform(aug='A_tanpa_aug'):
+    """Transform torchvision untuk satu level augmentasi (A tanpa augmentasi)."""
+    tail = [T.ToTensor(), T.Normalize(MEAN, STD)]
+    if aug == 'A_tanpa_aug':
+        return T.Compose([T.Resize((224, 224))] + tail)
+    ops = [T.RandomHorizontalFlip(), T.RandomVerticalFlip()]
+    ops = ([T.RandomResizedCrop(224, scale=(.75, 1)), RandomRot90()] if aug in ('C_geometri', 'D_lengkap')
+           else [T.Resize((224, 224))]) + ops
+    if aug == 'D_lengkap':
+        ops.append(T.ColorJitter(brightness=.2, contrast=.2))
+    return T.Compose(ops + tail)
