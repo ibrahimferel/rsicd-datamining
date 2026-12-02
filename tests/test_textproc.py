@@ -47,3 +47,35 @@ def test_semua_level_menghasilkan_string():
     for level in TEXT_LEVELS:
         for caps in CAPS:
             assert isinstance(preprocess(caps, level), str)
+
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from src.textproc import KW_RE
+
+NB = Path(__file__).resolve().parents[1] / 'notebooks' / 'rsicd-data-mining.ipynb'
+
+
+def _fungsi_notebook():
+    """Jalankan sel 'Fungsi text mining' dari notebook dan kembalikan namespace-nya."""
+    nb = json.loads(NB.read_text(encoding='utf-8'))
+    for cell in nb['cells']:
+        src = ''.join(cell['source'])
+        if cell['cell_type'] == 'code' and 'def preprocess(' in src:
+            ns = {'re': re}
+            exec(src, ns)
+            return ns
+    raise AssertionError('sel preprocess tidak ditemukan di notebook')
+
+
+@pytest.mark.skipif(not NB.exists(), reason='notebook belum ada di repo')
+@pytest.mark.parametrize('level', list(TEXT_LEVELS))
+def test_preprocess_sama_dengan_notebook(level):
+    ns = _fungsi_notebook()
+    for caps in CAPS:
+        assert preprocess(caps, level) == ns['preprocess'](caps, level)
+    assert KW_RE.pattern == ns['KW_RE'].pattern
