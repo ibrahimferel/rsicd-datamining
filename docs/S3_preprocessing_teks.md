@@ -20,3 +20,20 @@
 - Classifier: Logistic Regression (C = 10)
 
 Kode: `src/textproc.py` (`TEXT_LEVELS`, `preprocess`) dan bagian 7 notebook.
+
+## Hasil (data test)
+
+Angka berasal dari satu kali run notebook di Kaggle.
+
+| Varian | Accuracy | Macro-F1 | Ukuran vocabulary | Dokumen train memuat nama kelas |
+|---|---|---|---|---|
+| A_asli | 0,9515 | 0,9503 | 10.041 | 93,0% |
+| B_dedup | 0,9524 | 0,9532 | 9.378 | 93,0% |
+| C_stop_lemma | 0,9442 | 0,9446 | 7.137 | 93,0% |
+| D_masking | 0,7850 | 0,7752 | 5.830 | 0,0% |
+
+## Interpretasi
+
+- Varian A sampai C berskor sekitar 0,945 sampai 0,953, dan perbedaannya kecil. Deduplikasi dan stopword/lemmatization hampir tidak mengubah skor, tetapi mengecilkan vocabulary (10.041 menjadi 7.137 kata).
+- Begitu nama kelas ditutup (D), macro-F1 turun sekitar 17 poin menjadi 0,775. Skor tinggi pada A sampai C terutama berasal dari kata nama kelas di dalam caption (kebocoran label), bukan dari konteks.
+- Masking membuat model teks belajar dari konteks (misal *plane*, *runway*, *terminal* untuk airport). Itu lebih mendekati kondisi aplikasi, karena caption otomatis tidak boleh bergantung pada nama kelas.
