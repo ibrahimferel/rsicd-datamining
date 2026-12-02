@@ -47,3 +47,22 @@ MobileNetV3-Large terbaik pada **validasi maupun test**, sehingga terpilih sebag
 |---|---|---|
 | MobileNetV3-Large tanpa augmentasi (hasil S2) | 0,8900 | 0,9011 |
 | MobileNetV3-Large + D_lengkap (model final) | 0,8817 | 0,8942 |
+
+## Interpretasi
+
+- MobileNetV3-Large terbaik di validasi dan di test, jadi pilihan model tidak bertentangan dengan data test. Urutannya pada percobaan ini: MobileNetV3-Large, EfficientNet-B0, ResNet50.
+- MobileNetV3-Large juga jauh lebih ringan: parameter sekitar 5,6 kali lebih sedikit (4,2 juta lawan 23,5 juta), bobot sekitar 4,6 kali lebih kecil, dan ekstraksi fitur lebih cepat. Untuk aplikasi Streamlit yang berjalan di CPU, ini keuntungan nyata.
+- Tanpa augmentasi, ResNet50 paling rendah. Dengan augmentasi di S1 ia naik ke 0,8982, jadi ResNet50 mendapat keuntungan besar dari augmentasi.
+- **Temuan penting:** melatih ulang MobileNetV3-Large dengan augmentasi D_lengkap (terbaik pada ResNet50 di S1) justru menurunkan macro-F1 sekitar 0,8 poin di validasi dan 0,7 poin di test. Augmentasi yang terbaik untuk satu model tidak otomatis cocok untuk model lain. Temuan ini mendukung keputusan membandingkan model tanpa augmentasi di S2.
+- Selisih 0,7 sampai 0,8 poin kira-kira 8 sampai 9 citra pada 1.093 sampai 1.094 citra. Arahnya konsisten di dua split, tetapi besarnya kecil.
+
+## Keputusan yang masih terbuka
+
+Model final yang dipakai S4, S5, dan aplikasi saat ini adalah MobileNetV3-Large + D_lengkap (0,8942 di test). Skor ini lebih rendah dari versi tanpa augmentasi (0,9011) di validasi maupun test, dan menurut aturan memilih lewat validasi, versi tanpa augmentasi lebih layak. Opsi tim: setel `USE_BEST_AUG = False`, atau pilih augmentasi final lewat validasi. Mengubahnya berarti menjalankan ulang S4 bagian 2, S5, dan penyimpanan model.
+
+## Keterbatasan
+
+- Satu seed dan satu split, sehingga selisih kecil antar model tidak bisa dianggap signifikan.
+- Backbone dibekukan. Fine-tuning belum diuji, padahal bisa mengubah urutan model.
+- Waktu ekstraksi diukur di GPU Kaggle, bukan di CPU tempat aplikasi akan berjalan.
+- Pada model final hanya satu jenis augmentasi (D_lengkap) yang dicoba; B_flip dan C_geometri belum diuji pada MobileNetV3-Large.
