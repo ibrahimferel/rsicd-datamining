@@ -7,3 +7,17 @@ saat pelatihan dan saat aplikasi dipakai identik.
 import re
 
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS as STOPWORDS
+
+
+CLASS_KEYWORDS = {
+    'airport': ['airport'], 'bareland': ['bareland', 'bare land'], 'baseballfield': ['baseball'], 'beach': ['beach'],
+    'bridge': ['bridge'], 'center': ['center', 'centre'], 'church': ['church'], 'commercial': ['commercial'],
+    'denseresidential': ['residential'], 'mediumresidential': ['residential'], 'sparseresidential': ['residential'],
+    'desert': ['desert'], 'farmland': ['farmland'], 'forest': ['forest'], 'industrial': ['industrial'],
+    'meadow': ['meadow'], 'mountain': ['mountain'], 'park': ['park'], 'parking': ['parking'],
+    'playfields': ['playfield'], 'playground': ['playground'], 'pond': ['pond'], 'port': ['port'],
+    'railwaystation': ['railway', 'station'], 'resort': ['resort'], 'river': ['river'], 'school': ['school'],
+    'square': ['square'], 'stadium': ['stadium'], 'storagetanks': ['storage', 'tank'], 'viaduct': ['viaduct']}
+_kw = sorted({k for v in CLASS_KEYWORDS.values() for k in v}, key=len, reverse=True)
+KW_RE = re.compile(r'\b(' + '|'.join(map(re.escape, _kw)) + r')(s|es)?\b')
+MASK = 'masktoken'
