@@ -44,3 +44,18 @@ Angka berasal dari satu kali run notebook di Kaggle.
 | retrieval → retrieval | 0,7923 | 0,7836 |
 | manusia → BLIP | 0,3394 | 0,3011 |
 | BLIP → BLIP | 0,6276 | 0,6096 |
+
+## Interpretasi
+
+- Di antara model klasik, Logistic Regression dan SVM hampir sama (selisih 0,25 poin), keduanya di atas Naive Bayes. Model klasik yang terpilih dipakai di bagian 2 dan S5.
+- BiLSTM dan DistilBERT justru lebih rendah dari TF-IDF + LR. Dugaan kami: teks pendek, data tidak besar, dan nama kelas sudah ditutup, sehingga model yang lebih kompleks tidak punya keuntungan. Dugaan ini belum diuji.
+- Caption retrieval (0,7836) setara dengan caption manusia (0,7752), bahkan sedikit di atasnya. Ini bukan berarti retrieval menghasilkan teks yang lebih baik: caption retrieval dipinjam dari citra yang mirip secara visual dan berlabel sama, jadi ia membawa informasi dari fitur citra. Teks seperti ini tidak sepenuhnya independen dari citra.
+- BLIP sangat rendah (0,30 sampai 0,61) karena model umum ini tidak menghasilkan caption bergaya RSICD.
+- Retrieval dipakai di aplikasi karena itu satu-satunya sumber teks otomatis dengan performa memadai.
+
+## Keterbatasan
+
+- Model terbaik dipilih hanya di antara TF-IDF (NB, SVM, LR); BiLSTM dan DistilBERT hanya dibandingkan.
+- Retrieval memakai fitur CNN dari model citra terpilih di S2 (MobileNetV3-Large, fitur bank dari citra tanpa augmentasi). Jika model citra berganti, bagian 2 dan S5 harus dijalankan ulang.
+- Satu seed dan satu split. Selisih beberapa persepuluh poin tidak signifikan.
+- Waktu latih DistilBERT tercatat dengan GPU, sedangkan model klasik di CPU, jadi tidak setara.
