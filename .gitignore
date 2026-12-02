@@ -1,0 +1,26 @@
+# data dan cache (besar, bisa diunduh atau dihitung ulang)
+workdir/
+data/
+cache/
+hasil/
+hasil_uji_kecil/
+*.zip
+*.rar
+*.npy
+
+# model hasil latih: unduh dari Release/Drive, jangan di-commit
+models/*
+!models/README.md
+!models/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# lain-lain
+.env
+.DS_Store
