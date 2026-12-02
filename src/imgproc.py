@@ -54,3 +54,38 @@ class ImgDS(torch.utils.data.Dataset):
 
     def __getitem__(self, i):
         return self.tf(Image.open(self.img_dir / self.files[i]).convert('RGB'))
+
+
+WEIGHTS = {
+    'resnet50': 'https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet50_a1_0-14fe96d1.pth',
+    'efficientnet_b0': 'https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/efficientnet_b0_ra-3dd342df.pth',
+    'mobilenetv3_large_100': 'https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth',
+}
+
+
+def load_backbone(name, cache_dir, device='cpu', pretrained=True, url=None):
+    """Muat backbone timm tanpa classifier (num_classes=0) dalam mode eval."""
+    if pretrained:
+        url = url or WEIGHTS[name]
+        w = Path(cache_dir) / 'weights' / Path(url).name
+        w.parent.mkdir(parents=True, exist_ok=True)
+        if not w.exists():
+            urllib.request.urlretrieve(url, w)
+        m = timm.create_model(name, pretrained=True, num_classes=0, pretrained_cfg_overlay=dict(file=str(w)))
+    else:   # untuk uji kode tanpa mengunduh bobot
+        m = timm.create_model(name, pretrained=False, num_classes=0)
+    return m.eval().to(device)
+
+
+@torch.no_grad()
+def extract_features(model, loader, device='cpu'):
+    """Fitur untuk seluruh DataLoader, bentuk (n, D)."""
+    out = [model(x.to(device)).float().cpu().numpy() for x in loader]
+    return np.concatenate(out).astype(np.float32)
+
+
+@torch.no_grad()
+def image_to_feature(model, img, device='cpu'):
+    """Fitur satu citra PIL tanpa augmentasi, bentuk (1, D)."""
+    x = get_transform('A_tanpa_aug')(img.convert('RGB')).unsqueeze(0).to(device)
+    return model(x).float().cpu().numpy().astype(np.float32)
