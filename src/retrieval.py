@@ -24,3 +24,13 @@ def retrieve(E, bank_emb, k=3, exclude_self=False):
     if exclude_self:
         np.fill_diagonal(sim, -1)
     return np.argsort(-sim, 1)[:, :k]
+
+
+def retrieved_captions(idx, bank_caps):
+    """Gabungkan caption dari citra tetangga, buang duplikat, urutan tetap."""
+    return [list(dict.fromkeys(c for j in row for c in bank_caps[j])) for row in idx]
+
+
+def save_bank(path, bank_emb, bank_caps):
+    np.savez_compressed(path, emb=bank_emb.astype(np.float16),
+                        captions=np.array([SEP.join(c) for c in bank_caps]))
