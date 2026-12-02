@@ -1,0 +1,46 @@
+"""Jalur prediksi satu citra untuk aplikasi: citra, caption retrieval, lalu ensemble."""
+import json
+import warnings
+from dataclasses import dataclass
+from pathlib import Path
+
+import joblib
+import numpy as np
+
+from src.ensemble import combine
+from src.imgmodel import load_head
+from src.imgproc import image_to_feature, load_backbone
+from src.retrieval import load_bank, retrieve, retrieved_captions
+from src.textmodels import predict_text_proba
+from src.textproc import LEMMA
+from src.utils import full_proba
+
+
+@dataclass
+class Artifacts:
+    cfg: dict
+    backbone: object
+    img_head: object
+    text_model: object
+    meta: object
+    bank_emb: np.ndarray
+    bank_caps: list
+    device: str = 'cpu'
+
+    @property
+    def classes(self):
+        return self.cfg['classes']
+
+
+def load_artifacts(models_dir, cache_dir='cache', device='cpu', pretrained=True):
+    """Muat semua file final_* dari models_dir dan backbone CNN."""
+    models_dir = Path(models_dir)
+    cfg = json.loads((models_dir / 'final_config.json').read_text(encoding='utf-8'))
+    if cfg.get('lemmatizer') != LEMMA:
+        warnings.warn(f"lemmatizer saat latih '{cfg.get('lemmatizer')}' berbeda dengan sekarang '{LEMMA}'; "
+                      'hasil teks bisa sedikit berbeda dari notebook.')
+    backbone = load_backbone(cfg['backbone'], cache_dir, device, pretrained=pretrained, url=cfg.get('backbone_url'))
+    meta = joblib.load(models_dir / 'final_meta.joblib') if cfg['method'] == 'E_stacking' else None
+    bank_emb, bank_caps = load_bank(models_dir / 'final_retrieval_bank.npz')
+    return Artifacts(cfg, backbone, load_head(models_dir / 'final_image_head.joblib'),
+                     joblib.load(models_dir / 'final_text.joblib'), meta, bank_emb, bank_caps, device)
