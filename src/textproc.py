@@ -21,3 +21,26 @@ CLASS_KEYWORDS = {
 _kw = sorted({k for v in CLASS_KEYWORDS.values() for k in v}, key=len, reverse=True)
 KW_RE = re.compile(r'\b(' + '|'.join(map(re.escape, _kw)) + r')(s|es)?\b')
 MASK = 'masktoken'
+
+
+try:   # lemmatizer WordNet; fallback sederhana kalau korpus tidak bisa diunduh
+    import contextlib
+    import io
+
+    import nltk
+    from nltk.stem import WordNetLemmatizer
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        nltk.download('wordnet', quiet=True)
+        nltk.download('omw-1.4', quiet=True)
+    _lem = WordNetLemmatizer()
+    _lem.lemmatize('tests')
+    lemma = _lem.lemmatize
+    LEMMA = 'WordNet'
+except Exception:
+    def lemma(w):
+        if len(w) > 4 and w.endswith('ies'):
+            return w[:-3] + 'y'
+        if len(w) > 3 and w.endswith('s') and not w.endswith('ss'):
+            return w[:-1]
+        return w
+    LEMMA = 'aturan sederhana (hapus akhiran jamak)'
