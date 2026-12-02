@@ -28,3 +28,22 @@ Jumlah parameter dihitung tanpa lapisan classifier.
 - Setelah terpilih, model dilatih ulang dengan augmentasi terbaik dari S1 (`USE_BEST_AUG = True` di notebook) menjadi **model final** untuk S4, S5, dan aplikasi. Hasilnya dicatat terpisah sebagai skenario `S2_final`.
 
 Kode: `src/imgmodel.py`, `src/imgproc.py`, dan bagian 6 notebook.
+
+## Hasil (semua model tanpa augmentasi)
+
+Angka berasal dari run notebook tim di Kaggle (GPU).
+
+| Model | Accuracy test | Macro-F1 validasi (dasar pemilihan) | Macro-F1 test (pelaporan) | Waktu ekstraksi fitur (dtk) |
+|---|---|---|---|---|
+| ResNet50 | 0,8875 | 0,8648 | 0,8827 | 68 |
+| EfficientNet-B0 | 0,8920 | 0,8764 | 0,8886 | 43 |
+| MobileNetV3-Large | 0,9030 | 0,8900 | 0,9011 | 39 |
+
+MobileNetV3-Large terbaik pada **validasi maupun test**, sehingga terpilih sebagai `BEST_IMG`. Waktu ekstraksi adalah jumlah untuk train, val, dan test tanpa augmentasi.
+
+## Model final (dilatih ulang dengan augmentasi S1)
+
+| | Macro-F1 validasi | Macro-F1 test |
+|---|---|---|
+| MobileNetV3-Large tanpa augmentasi (hasil S2) | 0,8900 | 0,9011 |
+| MobileNetV3-Large + D_lengkap (model final) | 0,8817 | 0,8942 |
