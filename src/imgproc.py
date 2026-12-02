@@ -41,3 +41,16 @@ def get_transform(aug='A_tanpa_aug'):
     if aug == 'D_lengkap':
         ops.append(T.ColorJitter(brightness=.2, contrast=.2))
     return T.Compose(ops + tail)
+
+
+class ImgDS(torch.utils.data.Dataset):
+    """Dataset citra dari daftar nama file di dalam img_dir."""
+
+    def __init__(self, files, tf, img_dir):
+        self.files, self.tf, self.img_dir = list(files), tf, Path(img_dir)
+
+    def __len__(self):
+        return len(self.files)
+
+    def __getitem__(self, i):
+        return self.tf(Image.open(self.img_dir / self.files[i]).convert('RGB'))
