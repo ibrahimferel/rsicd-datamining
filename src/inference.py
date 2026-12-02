@@ -44,3 +44,14 @@ def load_artifacts(models_dir, cache_dir='cache', device='cpu', pretrained=True)
     bank_emb, bank_caps = load_bank(models_dir / 'final_retrieval_bank.npz')
     return Artifacts(cfg, backbone, load_head(models_dir / 'final_image_head.joblib'),
                      joblib.load(models_dir / 'final_text.joblib'), meta, bank_emb, bank_caps, device)
+
+
+def predict(img, art, n_caps=3):
+    """Prediksi satu citra PIL. Mengembalikan probabilitas final, probabilitas tiap modalitas, dan caption retrieval."""
+    k = len(art.classes)
+    feat = image_to_feature(art.backbone, img, art.device)
+    p_img = full_proba(art.img_head, feat, k)
+    caps = retrieved_captions(retrieve(feat, art.bank_emb, k=n_caps), art.bank_caps)[0]
+    p_txt = predict_text_proba(art.text_model, [caps], k, art.cfg['text_level'])
+    p = combine(art.cfg['method'], p_img, p_txt, art.cfg.get('w_img'), art.meta)
+    return {'p_final': p[0], 'p_img': p_img[0], 'p_txt': p_txt[0], 'captions': caps}
