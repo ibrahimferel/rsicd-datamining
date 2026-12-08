@@ -14,20 +14,21 @@ Ini tugas klasifikasi, bukan image captioning. Caption RSICD dipakai sebagai mod
 
 ## Pendekatan singkat
 
-- **Jalur citra:** CNN pretrained ImageNet sebagai feature extractor (bobot dibekukan), lalu Logistic Regression. Tiga CNN dibandingkan tanpa augmentasi (dipilih lewat data validasi), lalu pemenangnya dilatih ulang dengan augmentasi terbaik dari S1 menjadi model final.
+- **Jalur citra:** CNN pretrained ImageNet sebagai feature extractor (bobot dibekukan), lalu Logistic Regression. Tiga CNN dan empat level augmentasi dibandingkan (12 varian, S1), dipilih lewat data validasi. S2 membandingkan teknik freeze, fine-tuning parsial, dan fine-tuning penuh pada ketiga CNN.
 - **Jalur teks:** cleaning, stopword, lemmatization, masking nama kelas, lalu TF-IDF dengan classifier klasik (juga BiLSTM dan DistilBERT sebagai pembanding).
 - **Caption otomatis:** pengguna aplikasi hanya mengunggah citra, jadi caption dibuat dengan retrieval, yaitu meminjam caption dari 3 citra train yang fiturnya paling mirip.
-- **Ensemble:** soft voting, weighted voting, stacking, dan early fusion.
+- **Ensemble:** soft voting, weighted voting, stacking, dan early fusion. Metode yang dideploy dipilih lewat 5-fold CV bersarang pada data train, bukan lewat data validasi saja.
+- **Analisis tambahan (eksploratif):** model citra hasil fine-tuning parsial digabung dengan teks retrieval. Ini rekomendasi pengembangan, bukan model final (lihat [docs/S5_ensemble.md](docs/S5_ensemble.md)).
 
 ## Skenario dan penanggung jawab
 
 | Skenario | Isi | Dokumen | Penanggung jawab |
 |---|---|---|---|
-| S1 | Variasi augmentasi citra | [docs/S1_augmentasi.md](docs/S1_augmentasi.md) | Anggota A |
-| S2 | Perbandingan model citra | [docs/S2_model_citra.md](docs/S2_model_citra.md) | Anggota B |
+| S1 | Variasi augmentasi citra pada tiga backbone | [docs/S1_augmentasi.md](docs/S1_augmentasi.md) | Anggota A |
+| S2 | Freeze vs fine-tuning pada tiga backbone | [docs/S2_model_citra.md](docs/S2_model_citra.md) | Anggota B |
 | S3 | Variasi preprocessing teks | [docs/S3_preprocessing_teks.md](docs/S3_preprocessing_teks.md) | Anggota C |
 | S4 | Model teks dan sumber caption | [docs/S4_model_teks_dan_caption.md](docs/S4_model_teks_dan_caption.md) | Anggota D |
-| S5 | Ensemble learning dan deploy | [docs/S5_ensemble.md](docs/S5_ensemble.md) | Anggota E |
+| S5 | Ensemble learning (pemilihan lewat CV bersarang) dan deploy | [docs/S5_ensemble.md](docs/S5_ensemble.md) | Anggota E |
 
 Ganti "Anggota A" sampai "Anggota E" dengan nama dan NRP anggota kelompok.
 
@@ -35,13 +36,15 @@ Ganti "Anggota A" sampai "Anggota E" dengan nama dan NRP anggota kelompok.
 
 ```
 .
-├── notebooks/rsicd-data-mining.ipynb   # notebook utama: setup, EDA, S1-S5, simpan model
+├── notebooks/rsicd-data-mining.ipynb   # notebook utama: setup, EDA, S1-S5, analisis tambahan, simpan model
 ├── src/                                # kode yang dipakai bersama notebook dan aplikasi
 │   ├── textproc.py                     # preprocessing teks (S3)
-│   ├── imgproc.py                      # augmentasi dan ekstraksi fitur CNN (S1)
+│   ├── imgproc.py, selection.py        # augmentasi, ekstraksi fitur, pemilihan varian (S1)
 │   ├── imgmodel.py, utils.py           # classifier citra dan fungsi bersama (S2)
+│   ├── finetune.py                     # fine-tuning freeze/parsial/penuh (S2)
 │   ├── textmodels.py, retrieval.py     # model teks dan caption otomatis (S4)
-│   ├── ensemble.py, inference.py       # ensemble dan prediksi satu citra (S5)
+│   ├── ensemble.py, cvselect.py        # ensemble dan pemilihan lewat CV bersarang (S5)
+│   └── inference.py                    # prediksi satu citra (deploy)
 ├── app/app.py                          # aplikasi Streamlit
 ├── tests/                              # pytest
 ├── docs/                               # dokumen per skenario, EDA, flowchart
@@ -50,7 +53,7 @@ Ganti "Anggota A" sampai "Anggota E" dengan nama dan NRP anggota kelompok.
 
 ## Cara menjalankan
 
-**Notebook.** Buka `notebooks/rsicd-data-mining.ipynb` di Kaggle. Versi di repo ini membaca dataset RSICD yang di-attach sebagai Kaggle Dataset (sel "1. Download dataset" memakai `/kaggle/input`); kode unduhan dari GitHub RSICD masih ada sebagai komentar di sel yang sama untuk lingkungan lain. Notebook sudah berisi output hasil run tim. Untuk uji kode cepat, set `RSICD_SMALL=1`. Sel terakhir menyimpan file `final_*` ke folder `models/`.
+**Notebook.** Buka `notebooks/rsicd-data-mining.ipynb` di Kaggle. Versi di repo ini membaca dataset RSICD yang di-attach sebagai Kaggle Dataset (sel "1. Download dataset" memakai `/kaggle/input`); kode unduhan dari GitHub RSICD masih ada sebagai komentar di sel yang sama untuk lingkungan lain. Notebook sudah berisi output hasil run tim. Untuk uji kode cepat, set `RSICD_SMALL=1`. Bagian fine-tuning (S2) hanya berjalan bila `RUN_FT` aktif dan GPU tersedia; bobot hasilnya disimpan di `cache/ft_weights/` sehingga run berikutnya tidak melatih ulang. Dua sel terakhir menyimpan file `final_*` ke folder `models/`.
 
 **Tes.**
 
@@ -65,25 +68,5 @@ pytest -q
 streamlit run app/app.py
 ```
 
-## Hasil ringkas (macro-F1 data test, satu run)
+Untuk mencoba konfigurasi eksploratif (model citra parsial), tambahkan `final_image_parsial.pt` dan `final_config_2a.json` ke `models/`, lalu jalankan dengan `RSICD_CONFIG=final_config_2a.json streamlit run app/app.py`.
 
-| Skenario | Temuan utama |
-|---|---|
-| S1 | Augmentasi menaikkan macro-F1 dari 0,883 (tanpa augmentasi) menjadi 0,893 sampai 0,898 |
-| S2 | Tanpa augmentasi: MobileNetV3-Large 0,901, EfficientNet-B0 0,889, ResNet50 0,883 (MobileNetV3-Large juga terbaik di validasi). Dilatih ulang dengan augmentasi S1 menjadi 0,894 (model final) |
-| S3 | Tanpa masking 0,945 sampai 0,953, dengan masking 0,775 (kebocoran label) |
-| S4 | TF-IDF + Logistic Regression 0,775; caption retrieval 0,784; caption BLIP jauh lebih rendah |
-| S5 | Dengan caption retrieval 0,894 (citra saja) menjadi 0,903 (soft voting); dengan caption manusia sampai 0,947 |
-
-Detail dan interpretasi ada di dokumen per skenario di folder `docs/`.
-
-## Catatan dan keterbatasan
-
-- Notebook membaca 31 file kelas, sedangkan publikasi RSICD menyebut 30 kelas. Kelas `playfields` kemungkinan duplikat dari `playground` dan masih perlu diverifikasi.
-- Caption retrieval dibuat dari fitur citra, sehingga teks tidak sepenuhnya independen dari citra. Ini membatasi keuntungan ensemble pada kondisi nyata.
-- Augmentasi D_lengkap, terbaik pada ResNet50 di S1, menurunkan MobileNetV3-Large (0,9011 menjadi 0,8942). Model final saat ini memakai augmentasi itu; keputusan tim masih terbuka (lihat [docs/S2_model_citra.md](docs/S2_model_citra.md)).
-- Semua hasil berasal dari satu seed dan satu split.
-
-## Sitasi dataset
-
-X. Lu, B. Wang, X. Zheng, X. Li, "Exploring Models and Data for Remote Sensing Image Caption Generation," IEEE Transactions on Geoscience and Remote Sensing, vol. 56, no. 4, 2018.
