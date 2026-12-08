@@ -29,3 +29,52 @@ Kode: `src/finetune.py` (`partial_prefixes`, `set_trainable`, `finetune`, `load_
 - Resep fine-tuning: AdamW (lr backbone 1e-4, lr head 1e-3, weight decay 1e-4), jadwal one-cycle, 6 epoch, batch 64, mixed precision. **Model akhir = epoch terakhir**; validasi hanya dipantau tiap epoch dan tidak dipakai memilih epoch.
 - Dengan `A_tanpa_aug`, praproses citra sama di semua teknik (resize 224 + normalisasi ImageNet). Bedanya teknis saja: `freeze` memakai fitur yang dihitung sekali (offline), sedangkan fine-tuning memuat citra tiap epoch.
 - BatchNorm pada layer yang beku tetap dalam mode eval agar statistiknya tidak berubah.
+
+## Hasil
+
+Angka berasal dari satu kali run notebook di Kaggle (GPU).
+
+| Model | Teknik | F1 validasi | F1 test | Accuracy test |
+|---|---|---|---|---|
+| ResNet50 | freeze | 0,8648 | 0,8827 | 0,8875 |
+| ResNet50 | parsial | 0,8895 | 0,8966 | 0,9039 |
+| ResNet50 | penuh | 0,8869 | 0,9015 | 0,9076 |
+| EfficientNet-B0 | freeze | 0,8764 | 0,8886 | 0,8920 |
+| EfficientNet-B0 | parsial | 0,8914 | 0,8948 | 0,8975 |
+| EfficientNet-B0 | penuh | 0,8862 | 0,9057 | 0,9085 |
+| MobileNetV3-Large | freeze | 0,8900 | 0,9011 | 0,9030 |
+| MobileNetV3-Large | parsial | **0,8959** | **0,9147** | 0,9177 |
+| MobileNetV3-Large | penuh | 0,8856 | 0,8916 | 0,8966 |
+
+Teknik terbaik rata-rata di validasi (tiga model): **parsial**. Pada ketiga model, parsial juga yang tertinggi di validasi.
+
+### Peningkatan dibanding freeze (macro-F1)
+
+| Model | Validasi: parsial | penuh | Test: parsial | penuh |
+|---|---|---|---|---|
+| ResNet50 | +0,0247 | +0,0221 | +0,0139 | +0,0188 |
+| EfficientNet-B0 | +0,0150 | +0,0098 | +0,0062 | +0,0171 |
+| MobileNetV3-Large | +0,0059 | −0,0044 | +0,0136 | −0,0095 |
+
+### Rentang antar-model (F1 tertinggi dikurangi terendah di tiga model)
+
+| | freeze | parsial | penuh |
+|---|---|---|---|
+| Validasi | 0,0252 | 0,0064 | 0,0013 |
+| Test | 0,0184 | 0,0199 | 0,0141 |
+
+### Biaya
+
+| Model | Teknik | Parameter dilatih (juta) | Waktu latih (dtk) | VRAM puncak (MB) | Ukuran deploy (MB) |
+|---|---|---|---|---|---|
+| ResNet50 | freeze | 0,064 | 49 | – | 94,6 |
+| ResNet50 | parsial | 15,03 | 110 | 1.133 | 94,6 |
+| ResNet50 | penuh | 23,57 | 250 | 3.320 | 94,6 |
+| EfficientNet-B0 | freeze | 0,040 | 25 | – | 16,3 |
+| EfficientNet-B0 | parsial | 3,20 | 81 | 961 | 16,5 |
+| EfficientNet-B0 | penuh | 4,05 | 168 | 2.990 | 16,5 |
+| MobileNetV3-Large | freeze | 0,030 | 21 | – | 17,1 |
+| MobileNetV3-Large | parsial | 3,45 | 72 | 706 | 17,2 |
+| MobileNetV3-Large | penuh | 4,24 | 108 | 1.568 | 17,2 |
+
+Waktu `freeze` hanya melatih Logistic Regression di atas fitur yang sudah dihitung. Waktu diukur di GPU Kaggle.
