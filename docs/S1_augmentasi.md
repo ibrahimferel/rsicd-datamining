@@ -85,3 +85,19 @@ Augmentasi dengan rata-rata F1 validasi tertinggi di tiga model adalah **A_tanpa
 | Cache fitur ResNet50 | 89,5 MB | 161 MB |
 
 Augmentasi menambah waktu sekitar 1,6 sampai 2 kali dan ukuran cache fitur sekitar 1,8 kali.
+
+## Interpretasi
+
+- **Augmentasi tidak konsisten membantu.** Hanya ResNet50 yang naik, sekitar 0,9 sampai 1,1 poin di test, tetapi di validasi hampir tidak berubah (−0,15 sampai +0,22 poin). EfficientNet-B0 turun di validasi dan di test. MobileNetV3-Large turun di validasi, dan di test hanya B_flip yang setara (+0,05 poin) sementara C dan D turun.
+- Kesimpulan lama ("semua augmentasi menaikkan F1 sekitar 1 sampai 1,5 poin") hanya benar untuk ResNet50 di data test. Mengujinya pada satu backbone memberi kesan yang tidak berlaku umum.
+- **Model terbaik** dari sisi akurasi, waktu, dan penyimpanan adalah MobileNetV3-Large tanpa augmentasi. Augmentasi tidak menambah apa pun pada model ini, dan menambah waktu serta cache.
+- Selisih peringkat 1 dan 2 hanya 0,0028. Dengan validasi sekitar 35 citra per kelas dan test 1.093 citra (1 poin sekitar 11 citra), peringkat 1 sampai 3 belum tentu berbeda bermakna. Pilihan tetap dibuat lewat validasi, sesuai aturan, bukan lewat test.
+- Dugaan (belum diuji): ResNet50 mendapat manfaat karena fitur beku resep "a1" paling jauh dari domain citra satelit, sehingga variasi tambahan membantu classifier, sedangkan dua model lain dilatih dengan RandAugment dan sudah tahan terhadap variasi seperti itu.
+- Augmentasi masuk akal untuk citra satelit karena citra dari atas tidak punya arah "atas" dan "bawah" yang tetap, tetapi hasil di atas menunjukkan bahwa manfaatnya bergantung pada model.
+
+## Keterbatasan
+
+- Satu seed dan satu kali split. Belum ada pengulangan untuk mengukur variasi hasil.
+- Hanya 1 salinan augmentasi per citra dan dilakukan offline, bukan acak di setiap epoch.
+- Backbone dibekukan. Efek augmentasi pada fine-tuning belum diuji: S2 memakai `A_tanpa_aug`, yaitu augmentasi terbaik rata-rata di S1.
+- Selisih beberapa persepuluh poin tidak boleh dibaca sebagai perbedaan nyata.
