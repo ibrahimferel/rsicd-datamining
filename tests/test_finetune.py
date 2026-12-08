@@ -51,3 +51,32 @@ def test_batchnorm_layer_beku_tetap_eval_saat_latih():
     train_mode(net)
     assert not net.bn1.training                      # BatchNorm stem: beku -> eval
     assert net.blocks[6][0].bn1.training             # blok terakhir: ikut dilatih -> train
+
+
+def test_simpan_dan_muat_bobot_memberi_keluaran_sama(tmp_path):
+    net = build_net('mobilenetv3_large_100', 3).eval()
+    ukuran = save_weights(net, tmp_path / 'w.pt')
+    assert ukuran > 1
+    net2 = load_finetuned('mobilenetv3_large_100', tmp_path / 'w.pt', 3)
+    x = torch.randn(2, 3, 224, 224)
+    with torch.no_grad():
+        assert torch.allclose(net(x), net2(x), atol=1e-6)
+    assert not net2.training
+
+
+def test_finetune_kecil_hanya_mengubah_layer_yang_dilatih(tmp_path):
+    from PIL import Image
+    from src.finetune import finetune
+    rng = np.random.default_rng(0)
+    files, labels = [], []
+    for i in range(12):
+        Image.fromarray(rng.integers(0, 255, (64, 64, 3), dtype=np.uint8)).save(tmp_path / f'{i}.png')
+        files.append(f'{i}.png')
+        labels.append(i % 3)
+    ref = build_net('mobilenetv3_large_100', 3)
+    torch.manual_seed(42)
+    net, curve = finetune('mobilenetv3_large_100', 'parsial', files, labels, 3, tmp_path, epochs=1, batch_size=4,
+                          val=(files, labels), log=lambda *_: None)
+    assert len(curve) == 1 and 'f1_val' in curve[0] and np.isfinite(curve[0]['loss_train'])
+    assert net.get_classifier().weight.requires_grad
+    assert not net.conv_stem.weight.requires_grad                 # layer awal tetap beku
