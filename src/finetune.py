@@ -156,3 +156,16 @@ def finetune(name, mode, files, labels, k, img_dir, aug='A_tanpa_aug', device='c
             (f' | F1 val {row["f1_val"]:.4f}' if 'f1_val' in row else ''))
     gc.collect()
     return net, curve
+
+
+def save_weights(net, path):
+    """Simpan state_dict. Mengembalikan ukuran berkas dalam MB."""
+    torch.save(net.state_dict(), path)
+    return round(Path(path).stat().st_size / 1e6, 1)
+
+
+def load_finetuned(name, path, k, device='cpu'):
+    """Muat bobot hasil fine-tuning ke jaringan baru (tanpa mengunduh bobot ImageNet), mode eval."""
+    net = timm.create_model(name, pretrained=False, num_classes=k)
+    net.load_state_dict(torch.load(path, map_location='cpu'))
+    return net.eval().to(device)
