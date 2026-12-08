@@ -50,3 +50,49 @@ def oof_outer(cv, outer, n, k):
     for f, (_, b) in enumerate(outer):
         oof[b] = cv[f]['b']
     return oof
+
+
+def score_folds(img_cv, txt_cv, y, outer, extra=None, grid=None):
+    """Macro-F1 dan akurasi tiap metode di tiap lipatan luar.
+
+    Bobot D dan meta-classifier E hanya memakai probabilitas out-of-fold di dalam data latih lipatan itu.
+    extra: {nama: fungsi(f, a, b) -> probabilitas lipatan uji}, untuk metode tambahan seperti early fusion.
+    """
+    y = np.asarray(y)
+    rows = []
+    for f, (a, b) in enumerate(outer):
+        pi_b, pt_b, pi_a, pt_a = img_cv[f]['b'], txt_cv[f]['b'], img_cv[f]['a'], txt_cv[f]['a']
+        k = pi_b.shape[1]
+        w, _ = best_weight(y[a], pi_a, pt_a, grid)
+        meta = LogisticRegression(max_iter=5000, C=1).fit(stack_X(pi_a, pt_a), y[a])
+        P = {'A_citra': pi_b, 'B_teks': pt_b, 'C_soft_voting': soft(pi_b, pt_b, .5),
+             'D_weighted_voting': soft(pi_b, pt_b, w), 'E_stacking': full_proba(meta, stack_X(pi_b, pt_b), k)}
+        for nama, fn in (extra or {}).items():
+            P[nama] = fn(f, a, b)
+        for v, p in P.items():
+            yp = p.argmax(1)
+            rows.append({'fold': f + 1, 'variant': v, 'f1_macro': f1_score(y[b], yp, average='macro'),
+                         'accuracy': accuracy_score(y[b], yp), 'w_citra': w if v == 'D_weighted_voting' else np.nan})
+    return pd.DataFrame(rows)
+
+
+def cv_summary(cv, ens):
+    """Rata-rata dan simpangan baku macro-F1 antar lipatan; `ens` = metode yang berhak dipilih."""
+    f = cv.pivot(index='fold', columns='variant', values='f1_macro')
+    best = f[ens].mean().idxmax()
+    t = pd.DataFrame({'f1_cv_mean': f.mean(), 'f1_cv_std': f.std(ddof=1), 'f1_cv_min': f.min(), 'f1_cv_max': f.max()})
+    t['selisih_vs_terpilih'] = t.f1_cv_mean - t.loc[best, 'f1_cv_mean']
+    t['jml_fold_lebih_baik_dari_terpilih'] = (f.sub(f[best], axis=0) > 0).sum()
+    t['terpilih'] = np.where(t.index == best, '<==', '')
+    return t.sort_values('f1_cv_mean', ascending=False)
+
+
+def select_by_cv(summary, ens):
+    """Metode di `ens` dengan rata-rata macro-F1 CV tertinggi (dasar pemilihan, bukan validasi atau test)."""
+    return summary.loc[ens, 'f1_cv_mean'].idxmax()
+
+
+def within_noise(summary, a, b):
+    """True jika selisih rata-rata CV metode a dan b lebih kecil dari simpangan baku antar-lipatan keduanya."""
+    d = abs(summary.loc[a, 'f1_cv_mean'] - summary.loc[b, 'f1_cv_mean'])
+    return bool(d < max(summary.loc[a, 'f1_cv_std'], summary.loc[b, 'f1_cv_std']))
