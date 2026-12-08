@@ -79,8 +79,11 @@ def load_artifacts(models_dir, cache_dir='cache', device='cpu', pretrained=True,
 def predict(img, art, n_caps=3):
     """Prediksi satu citra PIL. Mengembalikan probabilitas final, probabilitas tiap modalitas, dan caption retrieval."""
     k = len(art.classes)
-    feat = image_to_feature(art.backbone, img, art.device)
-    p_img = full_proba(art.img_head, feat, k)
+    feat = image_to_feature(art.backbone, img, art.device)             # fitur backbone beku: untuk retrieval
+    if art.img_net is not None:                                        # konfigurasi 2a: probabilitas dari model parsial
+        p_img = _net_proba(art.img_net, img, art.device)
+    else:
+        p_img = full_proba(art.img_head, feat, k)
     caps = retrieved_captions(retrieve(feat, art.bank_emb, k=n_caps), art.bank_caps)[0]
     p_txt = predict_text_proba(art.text_model, [caps], k, art.cfg['text_level'])
     p = combine(art.cfg['method'], p_img, p_txt, art.cfg.get('w_img'), art.meta)
