@@ -78,3 +78,27 @@ Teknik terbaik rata-rata di validasi (tiga model): **parsial**. Pada ketiga mode
 | MobileNetV3-Large | penuh | 4,24 | 108 | 1.568 | 17,2 |
 
 Waktu `freeze` hanya melatih Logistic Regression di atas fitur yang sudah dihitung. Waktu diukur di GPU Kaggle.
+
+## Interpretasi
+
+- **Fine-tuning membantu ResNet50 dan EfficientNet-B0** (sekitar +0,6 sampai +2,5 poin, di validasi dan test). Untuk **MobileNetV3-Large**, yang membantu hanya fine-tuning **parsial** (+0,6 poin di validasi dan +1,4 poin di test); fine-tuning **penuh** justru menurunkan (−0,4 di validasi dan −1,0 di test).
+- **Parsial paling efisien.** Waktu latihnya sekitar 1,5 sampai 2,3 kali lebih singkat dari penuh, dengan VRAM sekitar sepertiga sampai separuhnya, dan hasilnya hampir sama atau lebih baik di validasi. Total waktu latih fine-tuning sekitar 2 sampai 7 kali `freeze`.
+- **Selisih antar-model di validasi menyempit** dari 2,5 poin (freeze) menjadi 0,1 poin (penuh). Ini mendukung dugaan bahwa posisi ResNet50 yang rendah di S1 sebagian besar berasal dari fitur bawaan, bukan arsitekturnya. **Di test selisihnya tidak menyempit** (1,8 poin menjadi 1,4 sampai 2,0 poin), sehingga klaim ini hanya berlaku untuk validasi.
+- MobileNetV3-Large dengan fine-tuning parsial adalah model citra tunggal terbaik di seluruh eksperimen (F1 test 0,9147), dengan ukuran bobot 17,2 MB.
+- 1 poin F1 pada 1.093 citra test kira-kira 11 citra, sehingga selisih di bawah 1 poin tidak boleh dibaca sebagai perbedaan nyata.
+
+## Kenapa pipeline utama tetap memakai backbone beku
+
+S2 diperlakukan sebagai **analisis perbandingan teknik**; hasilnya dipakai sebagai rekomendasi pengembangan. Pipeline S3 sampai S5 dan aplikasi tetap memakai backbone beku karena:
+
+- S5 memilih metode ensemble lewat CV bersarang, yang membutuhkan prediksi out-of-fold dari model citra. Dengan fine-tuning, itu berarti puluhan kali pelatihan ulang (sekitar 25 pelatihan model citra untuk 5 lipatan luar × (1 + 4 lipatan dalam)).
+- Retrieval caption dan early fusion memakai embedding citra train. Pada model yang di-fine-tune dengan label train, embedding train bisa menjadi "terlalu bersih" dibanding val dan test (dugaan, belum diuji).
+
+Alternatif yang sudah dicoba tanpa mengubah pipeline resmi: model parsial dipakai untuk probabilitas citra, sedangkan retrieval tetap dari backbone beku. Hasil dan batasannya ada di [S5_ensemble.md](S5_ensemble.md), bagian analisis tambahan.
+
+## Keterbatasan
+
+- Satu seed, satu split, satu resep fine-tuning (6 epoch, satu pasang learning rate). Hasil yang berbeda hampir pasti muncul pada seed lain.
+- Fine-tuning memakai `A_tanpa_aug`; efek augmentasi online pada fine-tuning belum diuji.
+- Waktu dan VRAM diukur sekali di GPU Kaggle, bukan di CPU tempat aplikasi berjalan.
+- Backbone berbeda dalam arsitektur **dan** resep pretraining, sehingga keduanya tidak bisa dipisahkan dari data ini.
