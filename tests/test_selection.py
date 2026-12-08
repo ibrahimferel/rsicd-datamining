@@ -38,3 +38,28 @@ def test_tabel_peringkat_dan_selisih_peringkat_2():
     assert (r['dipilih'] == '<== dipilih').sum() == 1 and r.iloc[0]['dipilih'] == '<== dipilih'
     assert list(r['F1 validasi (dasar pemilihan)']) == sorted(r['F1 validasi (dasar pemilihan)'], reverse=True)
     assert round(gap_to_runner_up(r), 4) == 0.0028      # sama dengan keluaran notebook
+
+
+def test_pivot_model_x_augmentasi():
+    p = pivot(_frame(TEST))
+    assert p.shape == (3, 4) and p.loc['resnet50', 'D_lengkap'] == .8933
+
+
+def test_selisih_terhadap_tanpa_augmentasi():
+    g = aug_gain(pivot(_frame(TEST)))
+    assert list(g.columns) == ['B_flip', 'C_geometri', 'D_lengkap']
+    assert round(g.loc['resnet50', 'D_lengkap'], 4) == .0106        # angka di notebook
+    assert round(g.loc['mobilenetv3_large_100', 'D_lengkap'], 4) == -.0137
+
+
+def test_tidak_ada_augmentasi_yang_membantu_semua_model():
+    for piv in (pivot(_frame(VAL)), pivot(_frame(TEST))):
+        g = aug_gain(piv)
+        assert not any(helps_all_models(g, a) for a in g.columns)
+
+
+def test_augmentasi_terbaik_dirata_rata_lintas_model_bukan_satu_model():
+    pv = pivot(_frame(VAL))
+    assert best_aug_overall(pv) == 'A_tanpa_aug'                    # rata-rata val: A .8771 > D .8757 > C .8726 > B .8722
+    assert pv.loc['resnet50'].idxmax() == 'C_geometri'              # kalau hanya ResNet50 yang dilihat, hasilnya berbeda
+    assert round(pv.mean()['A_tanpa_aug'], 4) == .8771
