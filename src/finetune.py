@@ -74,3 +74,85 @@ def train_mode(net):
 def count_trainable_m(net):
     """Jumlah parameter yang dilatih, dalam juta (dua desimal, seperti kolom param_dilatih_juta)."""
     return round(sum(p.numel() for p in net.parameters() if p.requires_grad) / 1e6, 2)
+
+
+class LblDS(torch.utils.data.Dataset):
+    """Citra + label dari daftar nama file di dalam img_dir."""
+
+    def __init__(self, files, labels, tf, img_dir):
+        self.files, self.labels, self.tf, self.img_dir = list(files), list(labels), tf, Path(img_dir)
+
+    def __len__(self):
+        return len(self.files)
+
+    def __getitem__(self, i):
+        return self.tf(Image.open(self.img_dir / self.files[i]).convert('RGB')), int(self.labels[i])
+
+
+@torch.no_grad()
+def predict_net(net, files, img_dir, device='cpu', amp=False, num_workers=0, batch_size=128):
+    """Probabilitas softmax (n, k) untuk daftar file, tanpa augmentasi."""
+    device = torch.device(device)
+    dl = torch.utils.data.DataLoader(ImgDS(files, get_transform('A_tanpa_aug'), img_dir),
+                                     batch_size=batch_size, num_workers=num_workers)
+    net.eval()
+    out = []
+    for x in dl:
+        with torch.amp.autocast(device.type, enabled=amp):
+            out.append(torch.softmax(net(x.to(device)).float(), 1).cpu().numpy())
+    return np.concatenate(out)
+
+
+def _scaler(device, amp):
+    if hasattr(torch.amp, 'GradScaler'):
+        return torch.amp.GradScaler(device.type, enabled=amp)
+    return torch.cuda.amp.GradScaler(enabled=amp)          # torch < 2.3
+
+
+def finetune(name, mode, files, labels, k, img_dir, aug='A_tanpa_aug', device='cpu', weights_file=None,
+             epochs=FT_EPOCHS, batch_size=FT_BS, num_workers=0, amp=False, seed=42, val=None, log=print):
+    """Latih jaringan dengan fine-tuning parsial atau penuh. Mengembalikan (net, kurva_belajar).
+
+    Resep sama dengan notebook: AdamW (lr backbone 1e-4, lr head 1e-3, weight decay 1e-4), jadwal
+    one-cycle, augmentasi online, epoch terakhir yang dipakai (epoch TIDAK dipilih dari validasi).
+    val: (files, labels) opsional, hanya untuk memantau F1 tiap epoch.
+    """
+    device = torch.device(device)
+    torch.manual_seed(seed)
+    net = build_net(name, k, weights_file, device)
+    set_trainable(net, name, mode)
+    head_ids = {id(p) for p in net.get_classifier().parameters()}
+    bb = [p for p in net.parameters() if p.requires_grad and id(p) not in head_ids]
+    hd = [p for p in net.parameters() if id(p) in head_ids]
+    groups = [{'params': hd, 'lr': FT_LR_HEAD}] + ([{'params': bb, 'lr': FT_LR_BB}] if bb else [])
+    opt = torch.optim.AdamW(groups, weight_decay=FT_WD)
+    dl = torch.utils.data.DataLoader(LblDS(files, labels, get_transform(aug), img_dir), batch_size=batch_size,
+                                     shuffle=True, drop_last=True, num_workers=num_workers,
+                                     persistent_workers=num_workers > 0, generator=torch.Generator().manual_seed(seed))
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[g['lr'] for g in groups],
+                                                total_steps=epochs * len(dl), pct_start=.15)
+    scaler = _scaler(device, amp)
+    curve = []
+    for ep in range(epochs):
+        train_mode(net)
+        tl, n, t0 = 0., 0, time.time()
+        for x, y in dl:
+            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            with torch.amp.autocast(device.type, enabled=amp):
+                loss = nn.functional.cross_entropy(net(x), y)
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+            sched.step()
+            tl += loss.item() * len(y)
+            n += len(y)
+        row = {'epoch': ep + 1, 'loss_train': tl / n, 'detik': round(time.time() - t0, 1)}
+        if val is not None:
+            pv = predict_net(net, val[0], img_dir, device, amp, num_workers)
+            row['f1_val'] = float(f1_score(val[1], pv.argmax(1), average='macro'))   # hanya dipantau
+        curve.append(row)
+        log(f'    {name} {mode} epoch {ep + 1}/{epochs} | loss {row["loss_train"]:.3f}' +
+            (f' | F1 val {row["f1_val"]:.4f}' if 'f1_val' in row else ''))
+    gc.collect()
+    return net, curve
