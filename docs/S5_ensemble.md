@@ -76,3 +76,49 @@ D memperbaiki **21** citra yang salah pada model citra saja dan merusak **12** c
 | Augmentasi model citra | D_lengkap | tanpa augmentasi |
 | Ensemble | E_stacking | D_weighted_voting (0,6 : 0,4) |
 | F1 / accuracy test | 0,8939 / 0,8966 | 0,9085 / 0,9113 |
+
+## Interpretasi
+
+- **Stacking terburuk di CV dan di test** (CV 0,9069; F1 test 0,8765), jadi stacking tidak cocok untuk data ini. Pemilihan lewat validasi saja tidak akan menunjukkan itu dengan stabil, karena validasi hanya sekitar 35 citra per kelas.
+- **D, F, dan C setara secara statistik.** Selisih D dan F hanya 0,0004, jauh di bawah simpangan baku antar-lipatan (sekitar 0,006). D dipilih karena skor CV tertinggi, paling sederhana (satu bobot), dan ringan dideploy.
+- **Dengan caption retrieval, ensemble hampir tidak menambah apa pun di CV** (D 0,9238 lawan citra saja 0,9239). Di test, D unggul sekitar 0,7 poin (21 citra diperbaiki, 12 dirusak). Dugaan: teks retrieval dibuat dari fitur citra yang sama sehingga hampir tidak membawa informasi baru; ini belum diuji.
+- **Dengan caption manusia, ensemble jelas bermanfaat**: early fusion CV 0,9583, sekitar 3,4 poin di atas citra saja. Manfaat multimodal bergantung pada kualitas teks, jadi memperbaiki caption otomatis adalah pengembangan berikutnya.
+- **Skor CV (sekitar 0,92) lebih tinggi dari validasi dan test (sekitar 0,90).** CV dipakai untuk membandingkan metode, bukan sebagai angka absolut.
+- 1 poin F1 pada 1.093 citra test kira-kira 11 citra, sehingga selisih di bawah 1 poin belum cukup untuk menyatakan satu metode pasti lebih baik.
+
+## Analisis tambahan (eksploratif): ensemble di atas fine-tuning parsial
+
+Pertanyaan: apakah ensemble masih menambah jika model citra diganti MobileNetV3-Large hasil fine-tuning parsial (S2)? Susunannya:
+
+- **Probabilitas citra:** MobileNetV3-Large fine-tuning parsial (`final_image_parsial.pt`, 17,2 MB).
+- **Retrieval caption:** tetap dari MobileNetV3-Large **beku** (fiturnya dipakai mencari 3 citra train terdekat), jadi aplikasi membutuhkan dua set bobot MobileNetV3-Large.
+- Probabilitas teks dari model teks yang sama; digabung dengan weighted voting.
+
+| Konfigurasi | F1 validasi | F1 test | Accuracy test |
+|---|---|---|---|
+| Pipeline resmi (D, backbone beku) | 0,8902 | 0,9085 | 0,9113 |
+| Parsial saja (w = 1,0) | 0,8959 | 0,9147 | 0,9177 |
+| **Parsial + teks retrieval (w = 0,65)** | 0,9092 | **0,9216** | **0,9231** |
+
+| w citra | 0,50 | 0,55 | 0,60 | 0,65 | 0,70 | 0,80 | 1,00 |
+|---|---|---|---|---|---|---|---|
+| F1 validasi | 0,8888 | 0,8986 | 0,9065 | 0,9092 | 0,9071 | 0,9025 | 0,8959 |
+| F1 test | 0,9158 | 0,9192 | 0,9199 | 0,9216 | 0,9200 | 0,9162 | 0,9147 |
+
+Terhadap pipeline resmi, 42 citra test diperbaiki dan 29 jadi salah (selisih bersih +13 dari 1.093 citra). Untuk w antara 0,55 dan 0,95, hasilnya selalu sama atau lebih baik dari parsial saja, jadi kenaikannya bukan lonjakan satu titik. Konfigurasi disimpan di `models/final_config_2a.json`; aplikasi memakainya lewat `RSICD_CONFIG=final_config_2a.json`.
+
+**Batasan yang harus disebut bersama hasilnya:**
+
+- Bobot w = 0,65 dipilih dari F1 **validasi**, bukan lewat CV bersarang, sehingga tidak setara dengan pemilihan metode di atas. Kenaikan di validasi sebagian adalah efek pemilihan; angka test lebih layak dijadikan acuan.
+- Selisih +13 citra dari 71 citra yang berubah (42 lawan 29) belum signifikan secara statistik: uji tanda dua sisi p sekitar 0,15 (dihitung terpisah, tidak ada di notebook).
+- Satu seed dan satu split, termasuk untuk fine-tuning.
+- Retrieval memakai fitur beku, bukan fitur model parsial. Mengganti ke fitur parsial belum diuji dan berisiko: embedding train dari model yang dilatih dengan label train bisa menjadi terlalu bersih.
+- Karena itu 2a diperlakukan sebagai **rekomendasi pengembangan**, bukan model final. Pemeriksaan lanjutan yang disarankan: latih ulang model parsial dengan beberapa seed.
+
+## Keterbatasan
+
+- Satu seed dan satu split. Belum ada pengulangan atau uji signifikansi.
+- Teks pada kondisi nyata tidak independen dari citra (lihat S4).
+- Pemilihan lewat CV hanya menilai pipeline backbone beku. Model fine-tuning belum masuk CV bersarang.
+- `src/ensemble.combine` mendukung metode C, D, dan E; early fusion (F) belum didukung pipeline aplikasi.
+- CV dilakukan pada data train saja; skornya lebih tinggi dari validasi dan test dan tidak boleh dilaporkan sebagai performa.
