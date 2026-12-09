@@ -24,3 +24,7 @@ venv/
 # lain-lain
 .env
 .DS_Store
+parity/
+.venv-modal/
+.venv-modal/
+.venv-modal/

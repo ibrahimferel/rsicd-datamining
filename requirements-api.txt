@@ -1,0 +1,4 @@
+# Untuk menjalankan API lokal (modal_app/local.py) dan skrip uji kecocokan. Tambahan di atas requirements.txt.
+fastapi[standard]>=0.110
+requests>=2.31
+modal>=1.0
