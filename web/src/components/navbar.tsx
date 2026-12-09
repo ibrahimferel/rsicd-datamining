@@ -39,15 +39,15 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-4 z-40">
+      <header className="fixed inset-x-0 top-3 z-40">
         <nav aria-label="Navigasi utama" className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 md:px-8">
-          <ul className={`hidden items-center rounded-full px-1.5 py-1 transition-all duration-500 md:flex ${pill}`}>
+          <ul className={`hidden items-center rounded-full px-1 py-0.5 transition-all duration-500 md:flex ${pill}`}>
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`block rounded-full px-4 py-2 text-[1rem] transition-colors duration-300 ${
+                  className={`block rounded-full px-3 py-1 text-[0.85rem] transition-colors duration-300 ${
                     overHero
                       ? "text-white/90 hover:text-white"
                       : isActive(item.href)
@@ -75,9 +75,9 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="TerraTutur, ke beranda"
-            className={`rounded-full px-3 py-1.5 transition-all duration-500 ${overHero ? "opacity-0 pointer-events-none" : pill}`}
+            className={`rounded-full px-3 py-1 transition-all duration-500 ${overHero ? "opacity-0 pointer-events-none" : pill}`}
           >
-            <BrandLockup size={28} />
+            <BrandLockup size={20} small />
           </Link>
         </nav>
       </header>

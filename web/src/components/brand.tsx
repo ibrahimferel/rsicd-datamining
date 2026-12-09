@@ -6,20 +6,20 @@ export function LogoMark({ size = 32 }: { size?: number }) {
   );
 }
 
-export function Wordmark({ light = false, className = "" }: { light?: boolean; className?: string }) {
+export function Wordmark({ light = false, small = false, className = "" }: { light?: boolean; small?: boolean; className?: string }) {
   return (
-    <span className={`font-display text-[1.3rem] font-semibold tracking-[-0.02em] ${className}`}>
+    <span className={`font-display ${small ? "text-[0.95rem]" : "text-[1.3rem]"} font-semibold tracking-[-0.02em] ${className}`}>
       <span className={light ? "text-white" : "text-accent"}>Terra</span>
       <span className={light ? "text-white/85" : "text-warm"}>Tutur</span>
     </span>
   );
 }
 
-export function BrandLockup({ light = false, size = 28 }: { light?: boolean; size?: number }) {
+export function BrandLockup({ light = false, size = 28, small = false }: { light?: boolean; size?: number; small?: boolean }) {
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-1.5">
       <LogoMark size={size} />
-      <Wordmark light={light} />
+      <Wordmark light={light} small={small} />
     </span>
   );
 }

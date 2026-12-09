@@ -32,7 +32,7 @@ const CARDS = [
 
 export function HomeHowItWorks() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20 py-24 md:py-28">
+    <section id="cara-kerja" className="scroll-mt-16 py-20">
       <Container>
         <Reveal>
           <SectionHeading
@@ -41,18 +41,18 @@ export function HomeHowItWorks() {
             lead="Citra dan teks menilai secara terpisah. Hasil keduanya digabung supaya satu jalur menutupi kelemahan jalur lain."
           />
         </Reveal>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
           {CARDS.map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08}>
               <article
                 className={`group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-3 ring-1 ring-line transition-all duration-500 hover:-translate-y-1 ${c.glow}`}
               >
-                <div className="px-2 pt-3">
-                  <h3 className="text-[1.45rem]">{c.title}</h3>
-                  <p className={`mt-3 text-sm ${c.tone}`}>{c.tag}</p>
-                  <p className="mt-4 text-[0.95rem] font-light leading-relaxed text-muted">{c.text}</p>
+                <div className="flex-1 px-2 pt-2">
+                  <h3 className="text-[1.25rem]">{c.title}</h3>
+                  <p className={`mt-1.5 text-sm ${c.tone}`}>{c.tag}</p>
+                  <p className="mt-3 text-[0.88rem] font-light leading-relaxed text-muted">{c.text}</p>
                 </div>
-                <div className="relative mt-6 aspect-square overflow-hidden rounded-[var(--radius-inner)]">
+                <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-[var(--radius-inner)]">
                   <Image src={c.img} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
               </article>
