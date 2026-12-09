@@ -1,75 +1,70 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-7xl px-5 md:px-8 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-6xl px-5 md:px-8 ${className}`}>{children}</div>;
 }
 
-type Variant = "primary" | "dark" | "ghost";
+type Variant = "primary" | "soft" | "glass" | "outline" | "dark";
 
-const VARIANT: Record<Variant, { base: string; circle: string }> = {
-  primary: { base: "bg-accent text-on-accent", circle: "bg-white/20" },
-  dark: { base: "bg-ink text-bg", circle: "bg-white/15" },
-  ghost: { base: "bg-transparent text-ink ring-1 ring-line hover:bg-surface", circle: "bg-ink/5" },
+const VARIANT: Record<Variant, string> = {
+  primary: "bg-accent text-on-accent hover:bg-accent-strong",
+  soft: "bg-accent-soft text-accent-strong hover:bg-[#dcefdf]",
+  glass: "bg-white/20 text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white/30",
+  outline: "bg-surface text-accent-strong ring-1 ring-line hover:ring-accent/40",
+  dark: "bg-[#0f3d22] text-white hover:bg-[#0b2f1a]",
 };
 
 export function ButtonLink({
   href,
   children,
   variant = "primary",
-  arrow = true,
   className = "",
+  external = false,
 }: {
   href: string;
   children: ReactNode;
   variant?: Variant;
   arrow?: boolean;
   className?: string;
+  external?: boolean;
 }) {
-  const v = VARIANT[variant];
-  return (
-    <Link
-      href={href}
-      className={`group inline-flex items-center gap-3 whitespace-nowrap rounded-full py-2 pl-6 ${arrow ? "pr-2" : "pr-6"} text-[0.95rem] font-semibold transition-all duration-500 ease-heavy active:scale-[0.98] ${v.base} ${className}`}
-    >
+  const cls = `inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 active:scale-[0.98] ${VARIANT[variant]} ${className}`;
+  return external ? (
+    <a href={href} target="_blank" rel="noreferrer" className={cls}>
       {children}
-      {arrow && (
-        <span
-          className={`flex size-9 items-center justify-center rounded-full transition-transform duration-500 ease-heavy group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-105 ${v.circle}`}
-        >
-          <ArrowUpRight size={18} weight="bold" aria-hidden />
-        </span>
-      )}
+    </a>
+  ) : (
+    <Link href={href} className={cls}>
+      {children}
     </Link>
   );
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
+  icon,
   lead,
   className = "",
 }: {
   eyebrow?: string;
   title: ReactNode;
+  icon?: ReactNode;
   lead?: string;
   className?: string;
 }) {
   return (
     <div className={`max-w-2xl ${className}`}>
-      {eyebrow && (
-        <p className="mb-4 inline-block rounded-full bg-accent-soft px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-accent-strong">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-3xl md:text-5xl">{title}</h2>
-      {lead && <p className="mt-5 max-w-xl text-lg text-muted">{lead}</p>}
+      <h2 className="flex items-center gap-2.5 text-[1.85rem] md:text-[2.25rem]">
+        {title}
+        {icon && <span className="text-accent">{icon}</span>}
+      </h2>
+      {lead && <p className="mt-3 text-[1.05rem] font-light leading-relaxed text-muted">{lead}</p>}
     </div>
   );
 }
 
-/** Cangkang ganda: wadah luar tipis, isi dalam dengan sudut konsentris. */
+/** Kartu putih bergaris tipis. */
 export function Bezel({
   children,
   className = "",
@@ -80,8 +75,8 @@ export function Bezel({
   innerClassName?: string;
 }) {
   return (
-    <div className={`rounded-[2rem] bg-ink/[0.04] p-1.5 ring-1 ring-line ${className}`}>
-      <div className={`h-full rounded-[calc(2rem-0.375rem)] bg-surface shadow-soft ${innerClassName}`}>{children}</div>
+    <div className={`rounded-[var(--radius-card)] bg-surface ring-1 ring-line shadow-soft ${className}`}>
+      <div className={`h-full ${innerClassName}`}>{children}</div>
     </div>
   );
 }
@@ -89,7 +84,7 @@ export function Bezel({
 export function Note({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-[var(--radius-inner)] bg-accent-soft p-5 text-sm text-ink">
-      <p className="mb-1 font-semibold text-accent-strong">{title}</p>
+      <p className="mb-1 font-medium text-accent-strong">{title}</p>
       <div className="space-y-2 text-ink/85">{children}</div>
     </div>
   );
@@ -98,7 +93,7 @@ export function Note({ title, children }: { title: string; children: ReactNode }
 export function DummyNote({ children }: { children: ReactNode }) {
   return (
     <p className="rounded-xl border border-dashed border-warm/60 bg-warm/5 px-4 py-3 text-sm text-ink/80">
-      <span className="font-semibold text-warm">Data contoh. </span>
+      <span className="font-medium text-warm">Data contoh. </span>
       {children}
     </p>
   );

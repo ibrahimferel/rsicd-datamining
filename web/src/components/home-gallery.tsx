@@ -1,0 +1,76 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
+import { MapTrifold } from "@phosphor-icons/react";
+import { Container, SectionHeading } from "./ui";
+import { classNameId } from "@/lib/classes";
+
+const ITEMS = [
+  { key: "farmland", note: "Petak-petak tanaman yang tersusun rapi, sering dibatasi jalan atau saluran air." },
+  { key: "port", note: "Dermaga, kapal, dan derek di tepi air. Kadang tertukar dengan kawasan industri." },
+  { key: "forest", note: "Tajuk pohon rapat tanpa pola buatan manusia." },
+  { key: "beach", note: "Garis pasir di antara laut dan daratan." },
+  { key: "industrial", note: "Bangunan besar beratap seng, cerobong, dan lahan parkir truk." },
+  { key: "storagetanks", note: "Tangki bundar berjajar, biasanya di dekat kawasan industri." },
+  { key: "bridge", note: "Struktur panjang yang melintasi sungai atau laut." },
+  { key: "river", note: "Alur air memanjang dengan tepian yang berkelok." },
+  { key: "desert", note: "Hamparan pasir luas dengan sedikit vegetasi." },
+  { key: "airport", note: "Landasan pacu panjang dan apron pesawat." },
+  { key: "school", note: "Gedung dengan halaman dan lapangan di sekitarnya." },
+  { key: "baseballfield", note: "Lapangan berbentuk kipas dengan diamond di sudutnya." },
+  { key: "playground", note: "Area bermain kecil di antara taman atau permukiman." },
+];
+
+export function HomeGallery() {
+  const [i, setI] = useState(0);
+  const it = ITEMS[i];
+  return (
+    <section className="py-24 md:py-28">
+      <Container>
+        <SectionHeading
+          title="Jenis Lahan yang Dikenali"
+          icon={<MapTrifold size={26} weight="light" />}
+          lead="Ada 31 jenis lahan dalam dataset. Berikut sebagian, beserta ciri yang biasanya terlihat dari udara."
+        />
+        <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 md:aspect-[21/9]">
+          <AnimatePresence mode="popLayout">
+            <motion.div
+              key={it.key}
+              className="absolute inset-0"
+              initial={{ opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+            >
+              <Image src={`/photos/${it.key}.webp`} alt="" fill sizes="(min-width:1152px) 1100px, 100vw" className="object-cover" />
+            </motion.div>
+          </AnimatePresence>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
+          <div className="absolute inset-x-6 bottom-6 max-w-md text-white md:inset-x-10 md:bottom-10">
+            <p className="text-2xl font-medium md:text-3xl">{classNameId(it.key)}</p>
+            <p className="mt-2 font-light text-white/90">{it.note}</p>
+          </div>
+        </div>
+        <div role="tablist" aria-label="Pilih jenis lahan" className="mt-3 flex gap-2 overflow-x-auto pb-2">
+          {ITEMS.map((x, idx) => (
+            <button
+              key={x.key}
+              role="tab"
+              aria-selected={idx === i}
+              aria-label={classNameId(x.key)}
+              onClick={() => setI(idx)}
+              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl transition-all duration-300 md:h-20 md:w-28 ${
+                idx === i ? "ring-2 ring-accent ring-offset-2" : "opacity-60 hover:opacity-100"
+              }`}
+            >
+              <Image src={`/photos/${x.key}.webp`} alt="" fill sizes="112px" className="object-cover" />
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">Foto ilustrasi dari permukaan tanah, bukan citra udara dari dataset.</p>
+      </Container>
+    </section>
+  );
+}

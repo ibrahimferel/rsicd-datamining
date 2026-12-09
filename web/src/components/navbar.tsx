@@ -11,10 +11,18 @@ import { BrandLockup } from "./brand";
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion();
-  const onProduct = pathname.startsWith("/product");
+  const overHero = pathname === "/" && !scrolled;
 
   useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.75);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -26,27 +34,25 @@ export function Navbar() {
     };
   }, [open]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => !href.includes("#") && pathname.startsWith(href);
+  const pill = overHero ? "" : "bg-white/80 shadow-soft ring-1 ring-line backdrop-blur-xl";
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
-        <nav
-          aria-label="Navigasi utama"
-          className="pointer-events-auto flex h-16 w-full max-w-4xl items-center justify-between rounded-full bg-surface/75 pl-5 pr-2.5 shadow-soft ring-1 ring-line backdrop-blur-xl"
-        >
-          <Link href="/" aria-label="TerraTutur, ke beranda" className="rounded-full">
-            <BrandLockup />
-          </Link>
-
-          <ul className="hidden items-center gap-1 md:flex">
+      <header className="fixed inset-x-0 top-4 z-40">
+        <nav aria-label="Navigasi utama" className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 md:px-8">
+          <ul className={`hidden items-center rounded-full px-1.5 py-1 transition-all duration-500 md:flex ${pill}`}>
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`rounded-full px-4 py-2 text-[0.92rem] font-semibold transition-colors duration-300 ${
-                    isActive(item.href) ? "bg-accent-soft text-accent-strong" : "text-muted hover:text-ink"
+                  className={`block rounded-full px-4 py-2 text-[1rem] transition-colors duration-300 ${
+                    overHero
+                      ? "text-white/90 hover:text-white"
+                      : isActive(item.href)
+                        ? "font-medium text-accent"
+                        : "text-ink/75 hover:text-ink"
                   }`}
                 >
                   {item.label}
@@ -55,26 +61,24 @@ export function Navbar() {
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
-            {!onProduct && (
-              <Link
-                href="/product"
-                className="hidden rounded-full bg-accent px-5 py-2.5 text-[0.92rem] font-semibold text-on-accent transition-transform duration-500 ease-heavy active:scale-[0.97] sm:inline-block"
-              >
-                Coba sekarang
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls="menu-mobile"
-              aria-label={open ? "Tutup menu" : "Buka menu"}
-              className="flex size-11 items-center justify-center rounded-full bg-ink/5 md:hidden"
-            >
-              {open ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            aria-label={open ? "Tutup menu" : "Buka menu"}
+            className={`flex size-11 items-center justify-center rounded-full md:hidden ${overHero ? "bg-white/20 text-white backdrop-blur-md" : "bg-white/80 ring-1 ring-line backdrop-blur-xl"}`}
+          >
+            {open ? <X size={20} /> : <List size={20} />}
+          </button>
+
+          <Link
+            href="/"
+            aria-label="TerraTutur, ke beranda"
+            className={`rounded-full px-3 py-1.5 transition-all duration-500 ${overHero ? "opacity-0 pointer-events-none" : pill}`}
+          >
+            <BrandLockup size={28} />
+          </Link>
         </nav>
       </header>
 
@@ -82,26 +86,21 @@ export function Navbar() {
         {open && (
           <motion.div
             id="menu-mobile"
-            className="fixed inset-0 z-30 flex flex-col justify-center bg-bg/90 px-8 backdrop-blur-2xl md:hidden"
+            className="fixed inset-0 z-30 flex flex-col justify-center bg-white/95 px-8 backdrop-blur-2xl md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.35 }}
+            transition={{ duration: reduce ? 0 : 0.3 }}
           >
-            <ul className="space-y-2">
+            <ul className="space-y-1">
               {NAV.map((item, i) => (
                 <motion.li
                   key={item.href}
-                  initial={reduce ? false : { opacity: 0, y: 32 }}
+                  initial={reduce ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduce ? 0 : 0.08 + i * 0.07, duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+                  transition={{ delay: reduce ? 0 : 0.06 + i * 0.06, duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
                 >
-                  <Link
-                    href={item.href}
-                    className={`block py-2 font-display text-4xl font-bold tracking-tight ${
-                      isActive(item.href) ? "text-accent" : "text-ink"
-                    }`}
-                  >
+                  <Link href={item.href} onClick={() => setOpen(false)} className="block py-2 font-display text-4xl font-medium tracking-tight">
                     {item.label}
                   </Link>
                 </motion.li>

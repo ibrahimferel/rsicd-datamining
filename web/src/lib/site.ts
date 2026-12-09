@@ -1,6 +1,6 @@
 export const SITE = {
   name: "TerraTutur",
-  tagline: "Klasifikasi jenis lahan dari citra satelit",
+  tagline: "Klasifikasi jenis lahan dari citra udara",
   description:
     "TerraTutur mengenali jenis lahan dari satu citra udara dan menampilkan deskripsi serupa dari data latih. Proyek akhir Data Mining ITS oleh Kelompok RARA.",
   repo: "https://github.com/ibrahimferel/rsicd-datamining",
@@ -9,7 +9,7 @@ export const SITE = {
 };
 
 export const NAV = [
-  { href: "/", label: "Beranda" },
+  { href: "/#cara-kerja", label: "Cara Kerja" },
   { href: "/product", label: "Produk" },
   { href: "/rating", label: "Rating" },
   { href: "/blog", label: "Blog" },

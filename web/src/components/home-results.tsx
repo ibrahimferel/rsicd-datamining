@@ -1,105 +1,111 @@
 import Image from "next/image";
-import { Container, SectionHeading, Note } from "./ui";
+import type { ReactNode } from "react";
+import { ChartBar, Images, ChatText, Target, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { Container, SectionHeading } from "./ui";
 import { Reveal } from "./reveal";
-import { CAUTIONS, DATASET, PIPELINES } from "@/data/metrics";
+import { DATASET, PIPELINES } from "@/data/metrics";
 import { num } from "@/lib/format";
 
 const fmt = (n: number) => n.toFixed(4).replace(".", ",");
 
+type Feature = { icon: ReactNode; title: string; text: string };
+
+function Row({
+  title,
+  lead,
+  features,
+  media,
+  reverse = false,
+  extra,
+}: {
+  title: string;
+  lead: string;
+  features: Feature[];
+  media: ReactNode;
+  reverse?: boolean;
+  extra?: ReactNode;
+}) {
+  return (
+    <Reveal>
+      <article className="grid items-center gap-8 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_0_0_4px_rgba(31,122,66,0.06),0_24px_48px_-24px_rgba(31,122,66,0.35)] md:grid-cols-2 md:p-8">
+        <div className={reverse ? "md:order-2" : ""}>
+          <h3 className="text-[1.6rem]">{title}</h3>
+          <p className="mt-3 max-w-md font-light leading-relaxed text-muted">{lead}</p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            {features.map((f) => (
+              <div key={f.title}>
+                <span className="text-accent">{f.icon}</span>
+                <p className="mt-2 font-medium">{f.title}</p>
+                <p className="mt-1.5 text-sm font-light leading-relaxed text-muted">{f.text}</p>
+              </div>
+            ))}
+          </div>
+          {extra}
+        </div>
+        <div className={reverse ? "md:order-1" : ""}>{media}</div>
+      </article>
+    </Reveal>
+  );
+}
+
 export function HomeResults() {
   return (
-    <section className="py-24 md:py-32">
+    <section className="py-24 md:py-28">
       <Container>
         <Reveal>
           <SectionHeading
-            title="Dataset dan hasil"
-            lead="Dataset RSICD berisi citra udara dengan lima caption manusia per citra."
+            title="Data dan Hasil"
+            icon={<ChartBar size={26} weight="light" />}
+            lead="Semua angka di bawah berasal dari notebook proyek dan diukur pada data uji yang tidak pernah dilihat model saat latihan."
           />
         </Reveal>
-
-        <div className="mt-14 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-          <Reveal className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line md:p-8">
-            <h3 className="text-xl">Isi dataset</h3>
-            <dl className="mt-6 grid grid-cols-2 gap-y-6">
-              {[
-                ["Citra", num(DATASET.images)],
-                ["Jenis lahan", String(DATASET.classes)],
-                ["Caption", num(DATASET.captions)],
-                ["Ukuran", "224 × 224"],
-                ["Latih", num(DATASET.split.train)],
-                ["Validasi / uji", `${num(DATASET.split.val)} / ${num(DATASET.split.test)}`],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dd className="font-mono text-2xl">{v}</dd>
-                  <dt className="text-sm text-muted">{k}</dt>
-                </div>
-              ))}
-            </dl>
-            <div className="relative mt-8 overflow-hidden rounded-[var(--radius-inner)] bg-bg">
-              <Image
-                src="/notebook/eda-distribusi-kelas.webp"
-                alt="Jumlah citra per jenis lahan"
-                width={1189}
-                height={390}
-                className="h-auto w-full"
-              />
-            </div>
-            <p className="mt-2 text-xs text-muted">Jumlah citra per jenis lahan, dari notebook proyek.</p>
-          </Reveal>
-
-          <Reveal delay={0.1} className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line md:p-8">
-            <h3 className="text-xl">Skor pada data uji</h3>
-            <p className="mt-1 text-sm text-muted">F1 makro dan akurasi, 1.093 citra uji.</p>
-            <ul className="mt-6 space-y-5">
-              {PIPELINES.map((p) => (
-                <li key={p.name}>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <p className="font-semibold">
-                      {p.name}
-                      {p.final && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent">Final</span>}
-                    </p>
-                    <p className="font-mono text-sm text-muted">
-                      F1 {fmt(p.f1)} · Akurasi {fmt(p.acc)}
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted">{p.detail}</p>
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink/[0.07]">
-                    <div
-                      className={`h-full rounded-full ${p.final ? "bg-accent" : "bg-ink/30"}`}
-                      style={{ width: `${p.f1 * 100}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8">
-              <Note title="Yang perlu diketahui">
-                <ul className="list-disc space-y-1.5 pl-5">
-                  {CAUTIONS.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </Note>
-            </div>
-          </Reveal>
+        <div className="mt-10 space-y-5">
+          <Row
+            title="Dataset RSICD"
+            lead="Citra udara dari berbagai sumber peta daring, masing-masing ditemani lima kalimat deskripsi yang ditulis manusia."
+            features={[
+              { icon: <Images size={22} weight="light" />, title: `${num(DATASET.images)} citra`, text: `${DATASET.classes} jenis lahan, ukuran 224 × 224 piksel. Latih ${num(DATASET.split.train)}, validasi ${num(DATASET.split.val)}, uji ${num(DATASET.split.test)}.` },
+              { icon: <ChatText size={22} weight="light" />, title: `${num(DATASET.captions)} caption`, text: "Kalimat bahasa Inggris yang menjadi bahan jalur teks." },
+            ]}
+            media={
+              <figure>
+                <Image src="/notebook/eda-distribusi-kelas.webp" alt="Jumlah citra per jenis lahan" width={1189} height={390} className="h-auto w-full rounded-[var(--radius-inner)] ring-1 ring-line" />
+                <figcaption className="mt-2 text-xs text-muted">Jumlah citra per jenis lahan. Kelas terkecil 240 citra, terbesar 661.</figcaption>
+              </figure>
+            }
+          />
+          <Row
+            reverse
+            title="Skor Model Final"
+            lead="Tiga versi pipeline diuji pada 1.093 citra yang sama. Versi final 2a dipakai di halaman Produk."
+            features={[
+              { icon: <Target size={22} weight="light" />, title: "F1 makro 0,9216", text: "Ukuran utama, karena jumlah citra antarkelas tidak seimbang." },
+              { icon: <CheckCircle size={22} weight="light" />, title: "Akurasi 0,9231", text: "Sekitar 92 dari 100 citra uji diberi label yang benar." },
+            ]}
+            extra={
+              <ul className="mt-8 space-y-3 border-t border-line pt-6">
+                {PIPELINES.map((p) => (
+                  <li key={p.name} className="text-sm">
+                    <div className="flex justify-between gap-4">
+                      <span className={p.final ? "font-medium text-accent" : "text-muted"}>{p.name}</span>
+                      <span className="font-mono text-xs text-muted">F1 {fmt(p.f1)}</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]">
+                      <div className={`h-full rounded-full ${p.final ? "bg-accent" : "bg-ink/25"}`} style={{ width: `${((p.f1 - 0.85) / 0.08) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+                <li className="text-xs text-muted">Batang dimulai dari F1 0,85 supaya selisihnya terlihat.</li>
+              </ul>
+            }
+            media={
+              <figure>
+                <Image src="/notebook/s5-pemilihan-ensemble-2.webp" alt="Matriks kebingungan pada data uji" width={985} height={889} className="h-auto w-full rounded-[var(--radius-inner)] ring-1 ring-line" />
+                <figcaption className="mt-2 text-xs text-muted">Matriks kebingungan milik pipeline resmi (backbone beku, voting D), bukan versi final 2a.</figcaption>
+              </figure>
+            }
+          />
         </div>
-
-        <Reveal className="mt-5 grid items-center gap-6 rounded-[var(--radius-card)] bg-surface-2 p-6 md:grid-cols-[0.9fr_1fr] md:p-8">
-          <div>
-            <h3 className="text-xl">Di mana model masih keliru</h3>
-            <p className="mt-3 max-w-md text-muted">
-              Matriks kebingungan menunjukkan kelas yang sering tertukar, misalnya permukiman dengan kawasan komersial.
-              Matriks ini milik pipeline resmi (backbone beku dengan voting D), bukan model final 2a.
-            </p>
-          </div>
-          <Image
-            src="/notebook/s5-pemilihan-ensemble-2.webp"
-            alt="Matriks kebingungan pipeline resmi pada data uji"
-            width={985}
-            height={889}
-            className="h-auto w-full rounded-[var(--radius-inner)] bg-surface"
-          />
-        </Reveal>
       </Container>
     </section>
   );

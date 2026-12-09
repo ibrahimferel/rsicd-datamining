@@ -7,6 +7,7 @@ import demo from "@/data/demo.json";
 import { classNameId } from "@/lib/classes";
 import { pct } from "@/lib/format";
 import { Container, SectionHeading, DummyNote, Bezel } from "./ui";
+import { PlayCircle } from "@phosphor-icons/react";
 
 type LP = { label: string; prob: number };
 
@@ -15,7 +16,7 @@ function Bars({ title, rows, tone }: { title: string; rows: LP[]; tone: "accent"
   const color = tone === "accent" ? "bg-accent" : tone === "warm" ? "bg-warm" : "bg-ink";
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold text-muted">{title}</p>
+      <p className="mb-3 text-sm font-medium text-muted">{title}</p>
       <ul className="space-y-2.5">
         {rows.map((r) => (
           <li key={r.label}>
@@ -46,12 +47,12 @@ export function HomeDemo() {
   const correct = r.label === s.trueLabel;
 
   return (
-    <section className="bg-surface-2 py-24 md:py-32">
+    <section className="bg-surface-2 py-24 md:py-28">
       <Container>
         <SectionHeading
-          eyebrow="Contoh"
-          title="Lihat satu citra diproses"
-          lead="Pilih contoh. Setiap jalur menilai sendiri, lalu hasil akhirnya muncul."
+          title="Lihat Satu Citra Diproses"
+          icon={<PlayCircle size={26} weight="light" />}
+          lead="Pilih contoh. Setiap jalur menilai sendiri, lalu hasil gabungannya muncul."
         />
 
         <div role="tablist" aria-label="Contoh citra" className="mt-10 flex flex-wrap gap-2">
@@ -61,8 +62,8 @@ export function HomeDemo() {
               role="tab"
               aria-selected={idx === i}
               onClick={() => setI(idx)}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-500 ease-heavy active:scale-[0.97] ${
-                idx === i ? "bg-ink text-bg" : "bg-surface text-ink ring-1 ring-line hover:bg-bg"
+              className={`rounded-full px-5 py-2 text-sm font-medium transition-all duration-500 ease-heavy active:scale-[0.97] ${
+                idx === i ? "bg-accent text-on-accent" : "bg-surface text-ink ring-1 ring-line hover:ring-accent/40"
               }`}
             >
               {classNameId(x.trueLabel)}
@@ -81,7 +82,7 @@ export function HomeDemo() {
               </p>
               <div className="mt-5 rounded-[var(--radius-inner)] bg-accent-soft p-5">
                 <p className="text-sm text-accent-strong">Prediksi akhir</p>
-                <p className="mt-1 font-display text-3xl font-bold">{classNameId(r.label)}</p>
+                <p className="mt-1 font-display text-3xl font-semibold">{classNameId(r.label)}</p>
                 <p className="mt-1 text-sm text-ink/80">
                   Keyakinan <span className="font-mono">{pct(r.confidence)}</span>
                   {" · "}
@@ -96,10 +97,10 @@ export function HomeDemo() {
                 <Bars title="2. Jalur teks" rows={r.text_model_top} tone="warm" />
               </div>
               <div>
-                <p className="mb-3 text-sm font-semibold text-muted">Caption tetangga yang dipakai jalur teks</p>
+                <p className="mb-3 text-sm font-medium text-muted">Caption tetangga yang dipakai jalur teks</p>
                 <ul className="space-y-2">
                   {r.captions.map((c) => (
-                    <li key={c} className="rounded-xl bg-bg px-4 py-2.5 font-mono text-[0.82rem] text-ink/85">
+                    <li key={c} className="rounded-xl bg-surface-2 px-4 py-2.5 font-mono text-[0.82rem] text-ink/85">
                       {c}
                     </li>
                   ))}

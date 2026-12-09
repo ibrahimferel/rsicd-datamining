@@ -1,0 +1,65 @@
+import Image from "next/image";
+import { TreeStructure } from "@phosphor-icons/react/dist/ssr";
+import { Container, SectionHeading } from "./ui";
+import { Reveal } from "./reveal";
+
+const CARDS = [
+  {
+    title: "Jalur Citra",
+    tag: "Computer Vision",
+    tone: "text-accent",
+    glow: "hover:ring-accent/50 hover:shadow-[0_0_0_4px_rgba(31,122,66,0.08),0_20px_40px_-20px_rgba(31,122,66,0.45)]",
+    text: "MobileNetV3 yang blok akhirnya dilatih ulang membaca citra dan memberi nilai untuk 31 jenis lahan.",
+    img: "/photos/farmland.webp",
+  },
+  {
+    title: "Jalur Teks",
+    tag: "Bahasa Alami",
+    tone: "text-sky",
+    glow: "hover:ring-sky/50 hover:shadow-[0_0_0_4px_rgba(59,125,216,0.08),0_20px_40px_-20px_rgba(59,125,216,0.45)]",
+    text: "Citra mirip dicari di data latih. Caption manusianya dinilai dengan TF-IDF dan regresi logistik.",
+    img: "/photos/ricefield.webp",
+  },
+  {
+    title: "Voting Berbobot",
+    tag: "Ensemble",
+    tone: "text-violet",
+    glow: "hover:ring-violet/50 hover:shadow-[0_0_0_4px_rgba(122,92,214,0.08),0_20px_40px_-20px_rgba(122,92,214,0.45)]",
+    text: "Nilai kedua jalur digabung dengan bobot citra 0,65 dan teks 0,35, lalu keluar satu label.",
+    img: "/photos/port.webp",
+  },
+];
+
+export function HomeHowItWorks() {
+  return (
+    <section id="cara-kerja" className="scroll-mt-20 py-24 md:py-28">
+      <Container>
+        <Reveal>
+          <SectionHeading
+            title="Cara Kerja"
+            icon={<TreeStructure size={26} weight="light" />}
+            lead="Citra dan teks menilai secara terpisah. Hasil keduanya digabung supaya satu jalur menutupi kelemahan jalur lain."
+          />
+        </Reveal>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {CARDS.map((c, i) => (
+            <Reveal key={c.title} delay={i * 0.08}>
+              <article
+                className={`group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-3 ring-1 ring-line transition-all duration-500 hover:-translate-y-1 ${c.glow}`}
+              >
+                <div className="px-2 pt-3">
+                  <h3 className="text-[1.45rem]">{c.title}</h3>
+                  <p className={`mt-3 text-sm ${c.tone}`}>{c.tag}</p>
+                  <p className="mt-4 text-[0.95rem] font-light leading-relaxed text-muted">{c.text}</p>
+                </div>
+                <div className="relative mt-6 aspect-square overflow-hidden rounded-[var(--radius-inner)]">
+                  <Image src={c.img} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}

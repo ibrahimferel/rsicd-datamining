@@ -5,20 +5,20 @@ import { BrandLockup } from "./brand";
 
 export function Footer() {
   return (
-    <footer className="mt-32 border-t border-line bg-surface-2/60">
+    <footer className="mt-24 border-t border-line bg-surface">
       <Container className="grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-4">
           <BrandLockup />
           <p className="mt-5 max-w-xs text-sm text-muted">
             Mengenali jenis lahan dari satu citra udara, lengkap dengan deskripsi serupa dari data latih.
           </p>
-          <p className="mt-5 max-w-xs text-sm font-semibold text-ink">
+          <p className="mt-5 max-w-xs text-sm font-medium text-ink">
             Prototipe akademik, bukan untuk keputusan operasional.
           </p>
         </div>
 
         <nav aria-label="Halaman" className="md:col-span-2">
-          <h2 className="font-sans text-sm font-semibold tracking-normal text-ink">Halaman</h2>
+          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Halaman</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             {NAV.map((n) => (
               <li key={n.href}>
@@ -31,7 +31,7 @@ export function Footer() {
         </nav>
 
         <div className="md:col-span-3">
-          <h2 className="font-sans text-sm font-semibold tracking-normal text-ink">Proyek</h2>
+          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Proyek</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li>
               <a href={SITE.repo} target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
@@ -45,7 +45,7 @@ export function Footer() {
         </div>
 
         <div className="md:col-span-3">
-          <h2 className="font-sans text-sm font-semibold tracking-normal text-ink">Kredit dan privasi</h2>
+          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Kredit dan privasi</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li>
               Dataset{" "}
