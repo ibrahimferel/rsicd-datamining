@@ -48,7 +48,7 @@
 }
 
 html {
-  font-size: 109.375%;
+  font-size: 106.25%;
   scroll-behavior: smooth;
   background: var(--bg);
 }
@@ -74,7 +74,7 @@ h1, h2, h3, h4 {
 p { text-wrap: pretty; }
 
 @media (min-width: 768px) {
-  html { font-size: 118.75%; }
+  html { font-size: 112.5%; }
 }
 
 :focus-visible {
