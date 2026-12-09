@@ -1,0 +1,35 @@
+---
+title: "Gambaran proyek dan alur modelnya"
+summary: "Dari dataset RSICD sampai satu label jenis lahan: apa yang kami bangun dan kenapa memakai dua jalur."
+date: "2026-12-09"
+status: "Draf"
+tag: "Ringkasan"
+cover: "/notebook/contoh-citra-dan-caption.webp"
+---
+
+TerraTutur adalah proyek akhir mata kuliah Data Mining di ITS. Tugasnya: mengenali jenis lahan dari satu citra udara.
+
+## Datanya
+
+Kami memakai dataset RSICD. Isinya 10.921 citra berukuran 224 × 224 piksel dalam 31 jenis lahan, dengan 54.605 caption yang ditulis manusia, rata-rata lima per citra. Data dibagi menjadi 8.734 citra latih, 1.094 validasi, dan 1.093 uji.
+
+![Contoh citra dan caption manusianya](/notebook/contoh-citra-dan-caption.webp)
+
+Jumlah citra per kelas tidak seimbang. Kelas terkecil, gereja, punya 240 citra, sedangkan kelas terbesar, lapangan olahraga, punya 661. Karena itu kami memakai F1 makro sebagai ukuran utama, bukan hanya akurasi.
+
+![Jumlah citra per jenis lahan](/notebook/eda-distribusi-kelas.webp)
+
+## Kenapa dua jalur
+
+Citra saja kadang membingungkan. Permukiman padat dan kawasan komersial bisa terlihat mirip dari atas. Caption manusia membawa informasi lain, misalnya kata "factory" atau "ships". Jadi kami membuat dua jalur yang menilai terpisah.
+
+1. Jalur citra memakai MobileNetV3 yang sebagian blok akhirnya dilatih ulang.
+2. Jalur teks memakai MobileNetV3 beku untuk mencari citra latih yang mirip, mengambil caption mereka, lalu menilainya dengan TF-IDF dan regresi logistik.
+
+Hasil kedua jalur digabung dengan voting berbobot. Bobot citra yang terpilih adalah 0,65.
+
+## Jaga-jaga soal kebocoran
+
+Caption yang dipakai jalur teks pada saat uji bukan caption citra itu sendiri. Kami memeriksa kebocoran label di notebook, dan hasilnya ada di catatan skenario berikutnya.
+
+![Pemeriksaan kebocoran label pada caption](/notebook/eda-kebocoran-label.webp)

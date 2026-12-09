@@ -1,0 +1,289 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
+import { UploadSimple, ArrowCounterClockwise, Copy, DownloadSimple, WarningCircle } from "@phosphor-icons/react";
+import type { ApiError, LabelProb, PredictResponse } from "@/lib/types";
+import { classNameId } from "@/lib/classes";
+import { pct } from "@/lib/format";
+
+type State =
+  | { s: "idle" }
+  | { s: "loading"; preview: string; name: string; slow: boolean }
+  | { s: "done"; preview: string; name: string; res: PredictResponse }
+  | { s: "error"; preview: string | null; message: string };
+
+const SAMPLES = ["farmland", "port", "park", "storagetanks", "beach", "stadium"];
+const MAX = 4 * 1024 * 1024;
+
+function Bars({ rows, tone }: { rows: LabelProb[]; tone: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r) => (
+        <li key={r.label}>
+          <div className="mb-1 flex justify-between text-sm">
+            <span className="font-medium">{classNameId(r.label)}</span>
+            <span className="font-mono text-muted">{pct(r.prob)}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-ink/[0.07]">
+            <motion.div
+              className={`h-full rounded-full ${tone}`}
+              initial={reduce ? false : { width: 0 }}
+              animate={{ width: `${Math.max(r.prob * 100, 1.5)}%` }}
+              transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Predictor() {
+  const [st, setSt] = useState<State>({ s: "idle" });
+  const [drag, setDrag] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const urlRef = useRef<string | null>(null);
+
+  // Bangunkan kontainer Modal sedini mungkin supaya unggahan pertama tidak menunggu lama.
+  useEffect(() => {
+    fetch("/api/health").catch(() => {});
+    return () => {
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    };
+  }, []);
+
+  const run = useCallback(async (file: File) => {
+    if (file.size > MAX) return setSt({ s: "error", preview: null, message: "Ukuran berkas melebihi 4 MB." });
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type))
+      return setSt({ s: "error", preview: null, message: "Gunakan citra JPG, PNG, atau WebP." });
+
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    const preview = URL.createObjectURL(file);
+    urlRef.current = preview;
+    setSt({ s: "loading", preview, name: file.name, slow: false });
+    const slowTimer = setTimeout(
+      () => setSt((p) => (p.s === "loading" ? { ...p, slow: true } : p)),
+      3000,
+    );
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/predict", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error((data as ApiError).message ?? "Terjadi kesalahan.");
+      setSt({ s: "done", preview, name: file.name, res: data as PredictResponse });
+    } catch (e) {
+      setSt({ s: "error", preview, message: e instanceof Error ? e.message : "Terjadi kesalahan." });
+    } finally {
+      clearTimeout(slowTimer);
+    }
+  }, []);
+
+  const pickSample = async (key: string) => {
+    const blob = await (await fetch(`/classes/${key}.webp`)).blob();
+    run(new File([blob], `${key}.webp`, { type: "image/webp" }));
+  };
+
+  const reset = () => {
+    setCopied(false);
+    setSt({ s: "idle" });
+  };
+
+  const json = st.s === "done" ? JSON.stringify(st.res, null, 2) : "";
+  const copy = async () => {
+    await navigator.clipboard.writeText(json);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = "terratutur-hasil.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  /* B1 dan B2: panel unggah, pratinjau, dan proses */
+  if (st.s === "idle" || st.s === "error" || st.s === "loading") {
+    const busy = st.s === "loading";
+    return (
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDrag(true);
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDrag(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f && !busy) run(f);
+            }}
+            className={`relative flex min-h-[22rem] flex-col items-center justify-center overflow-hidden rounded-[var(--radius-card)] border-2 border-dashed p-6 text-center transition-colors duration-300 ${
+              drag ? "border-accent bg-accent-soft" : "border-line bg-surface"
+            }`}
+          >
+            {st.s === "loading" || (st.s === "error" && st.preview) ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={st.preview ?? ""}
+                  alt="Pratinjau citra yang diunggah"
+                  className={`max-h-72 rounded-[var(--radius-inner)] object-contain ${busy ? "opacity-60" : ""}`}
+                />
+                {busy && (
+                  <div role="status" className="mt-5">
+                    <p className="font-semibold">Memproses citra…</p>
+                    {st.slow && (
+                      <p className="mt-1 max-w-sm text-sm text-muted">
+                        Model sedang dibangunkan. Unggahan pertama bisa memakan sampai sekitar 20 detik.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <span className="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+                  <UploadSimple size={26} weight="bold" aria-hidden />
+                </span>
+                <p className="mt-4 font-display text-xl font-bold">Letakkan citra di sini</p>
+                <p className="mt-1 text-sm text-muted">JPG, PNG, atau WebP, maksimal 4 MB.</p>
+                <button
+                  type="button"
+                  onClick={() => input.current?.click()}
+                  className="mt-5 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-on-accent transition-transform duration-300 active:scale-[0.97]"
+                >
+                  Pilih berkas
+                </button>
+              </>
+            )}
+            <input
+              ref={input}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) run(f);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {st.s === "error" && (
+            <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-warm/10 px-4 py-3 text-sm text-ink">
+              <WarningCircle size={20} weight="bold" className="mt-px shrink-0 text-warm" aria-hidden />
+              {st.message}
+            </p>
+          )}
+        </div>
+
+        <aside className="space-y-6">
+          <div className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
+            <h2 className="text-lg">Tidak punya citra?</h2>
+            <p className="mt-1 text-sm text-muted">Pakai salah satu contoh dari dataset.</p>
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              {SAMPLES.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => pickSample(k)}
+                  className="group relative aspect-square overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line transition-transform duration-300 active:scale-95 disabled:opacity-50"
+                  aria-label={`Coba contoh ${classNameId(k)}`}
+                >
+                  <Image src={`/classes/${k}.webp`} alt="" fill sizes="120px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-[var(--radius-card)] bg-accent-soft p-6 text-sm text-ink/85">
+            <p className="font-semibold text-accent-strong">Tentang hasilnya</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Model dilatih pada citra udara 224 × 224 piksel dengan 31 jenis lahan.</li>
+              <li>Citra di luar jenis tersebut tetap akan dipaksa masuk ke salah satunya.</li>
+              <li>Citra tidak disimpan setelah diproses.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    );
+  }
+
+  /* B3: hasil */
+  const r = st.res;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="space-y-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={st.preview} alt="Citra yang dianalisis" className="w-full rounded-[var(--radius-card)] bg-surface-2 object-contain ring-1 ring-line" />
+        <div className="rounded-[var(--radius-card)] bg-accent p-6 text-on-accent">
+          <p className="text-sm opacity-85">Jenis lahan</p>
+          <p className="mt-1 font-display text-4xl font-extrabold leading-tight">{classNameId(r.label)}</p>
+          <p className="mt-2 font-mono text-sm opacity-90">Keyakinan {pct(r.confidence)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={reset}
+          className="inline-flex items-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition-transform duration-300 active:scale-[0.97]"
+        >
+          <ArrowCounterClockwise size={18} weight="bold" aria-hidden /> Coba citra lain
+        </button>
+      </div>
+
+      <div className="space-y-5">
+        <section className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
+          <h2 className="text-lg">Tiga kandidat teratas</h2>
+          <div className="mt-4"><Bars rows={r.top_k} tone="bg-ink" /></div>
+        </section>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <section className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
+            <h2 className="text-lg">Jalur citra</h2>
+            <div className="mt-4"><Bars rows={r.image_model_top} tone="bg-accent" /></div>
+          </section>
+          <section className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
+            <h2 className="text-lg">Jalur teks</h2>
+            <div className="mt-4"><Bars rows={r.text_model_top} tone="bg-warm" /></div>
+          </section>
+        </div>
+        <section className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
+          <h2 className="text-lg">Caption tetangga</h2>
+          <p className="mt-1 text-sm text-muted">Deskripsi dari citra latih yang paling mirip.</p>
+          <ul className="mt-4 space-y-2">
+            {r.captions.map((c) => (
+              <li key={c} className="rounded-xl bg-bg px-4 py-2.5 font-mono text-[0.82rem]">{c}</li>
+            ))}
+          </ul>
+        </section>
+        <section className="rounded-[var(--radius-card)] bg-surface-2 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg">Keluaran JSON</h2>
+            <div className="flex gap-2">
+              <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-line active:scale-[0.97]">
+                <Copy size={16} weight="bold" aria-hidden /> {copied ? "Tersalin" : "Salin"}
+              </button>
+              <button type="button" onClick={download} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-line active:scale-[0.97]">
+                <DownloadSimple size={16} weight="bold" aria-hidden /> Unduh
+              </button>
+            </div>
+          </div>
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div><dt className="text-muted">Metode</dt><dd className="font-mono">{r.method}</dd></div>
+            <div><dt className="text-muted">Bobot citra</dt><dd className="font-mono">{r.w_img}</dd></div>
+            <div><dt className="text-muted">Waktu</dt><dd className="font-mono">{r.latency_ms} ms</dd></div>
+            <div><dt className="text-muted">Versi model</dt><dd className="font-mono">{r.model_version}</dd></div>
+          </dl>
+          <pre className="mt-4 max-h-72 overflow-auto rounded-xl bg-ink p-4 font-mono text-xs leading-relaxed text-bg">{json}</pre>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+---
+title: "Lima skenario, lima perbandingan"
+summary: "Setiap skenario membandingkan satu hal saja, supaya jawaban tiap pertanyaan bisa dipertanggungjawabkan."
+date: "2026-12-09"
+status: "Draf"
+tag: "Skenario"
+cover: "/notebook/s5-ringkasan.webp"
+---
+
+Kami membagi pekerjaan menjadi lima skenario. Aturannya sederhana: tiap skenario harus membandingkan sesuatu, bukan hanya mencoba satu cara.
+
+## S1. Augmentasi citra
+
+Membandingkan beberapa variasi augmentasi pada tiga backbone citra. Pertanyaannya: apakah memutar, membalik, dan mengubah warna benar-benar membantu pada citra udara.
+
+![Hasil variasi augmentasi](/notebook/s1-hasil-augmentasi.webp)
+
+## S2. Beku atau dilatih ulang
+
+Membandingkan backbone yang dibekukan dengan yang dilatih ulang sebagian, pada tiga backbone yang sama. Hasil skenario ini yang membuat jalur citra akhirnya memakai MobileNetV3 parsial.
+
+![Hasil fine-tuning](/notebook/s2-hasil-fine-tuning.webp)
+
+## S3. Praproses teks
+
+Membandingkan cara membersihkan caption sebelum diubah menjadi fitur teks, misalnya dengan atau tanpa lemmatization.
+
+![Perbandingan praproses teks](/notebook/s3-preprocessing-teks.webp)
+
+## S4. Model teks dan sumber caption
+
+Membandingkan model teks, dan membandingkan caption manusia dengan caption hasil retrieval. Retrieval penting karena pada saat produk dipakai, citra baru tidak punya caption.
+
+![Caption retrieval dibanding caption manusia](/notebook/s4-retrieval-vs-manusia.webp)
+
+## S5. Ensemble
+
+Membandingkan cara menggabungkan jalur citra dan jalur teks. Voting berbobot dipilih sebagai metode akhir.
+
+![Ringkasan ensemble](/notebook/s5-ringkasan.webp)
