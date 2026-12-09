@@ -1,0 +1,45 @@
+{
+  "dummy": true,
+  "formUrl": "",
+  "pwk": [
+    {
+      "id": "pwk-1",
+      "kutipan": "Teks kutipan contoh. Ganti dengan ulasan asli mahasiswa PWK setelah formulir terkumpul dan izin tampil lengkap.",
+      "nama": "Nama Penilai 1",
+      "peran": "Mahasiswa PWK",
+      "institusi": "Kampus (contoh)",
+      "photo": "/classes/denseresidential.webp"
+    },
+    {
+      "id": "pwk-2",
+      "kutipan": "Teks kutipan contoh kedua, maksimal tiga baris.",
+      "nama": "Nama Penilai 2",
+      "peran": "Mahasiswa PWK",
+      "institusi": "Kampus (contoh)",
+      "photo": "/classes/farmland.webp"
+    },
+    {
+      "id": "pwk-3",
+      "kutipan": "Teks kutipan contoh ketiga yang berisi saran perbaikan.",
+      "nama": "Nama Penilai 3",
+      "peran": "Mahasiswa PWK",
+      "institusi": "Kampus (contoh)",
+      "photo": "/classes/mountain.webp"
+    },
+    {
+      "id": "pwk-4",
+      "kutipan": "Teks kutipan contoh keempat.",
+      "nama": "Nama Penilai 4",
+      "peran": "Mahasiswa PWK",
+      "institusi": "Kampus (contoh)",
+      "photo": "/classes/park.webp"
+    }
+  ],
+  "lainnya": [
+    { "id": "lain-1", "kutipan": "Teks kutipan contoh dari mahasiswa kampus lain.", "nama": "Nama Penilai 5", "peran": "Mahasiswa Informatika", "institusi": "Kampus (contoh)", "photo": "/classes/school.webp" },
+    { "id": "lain-2", "kutipan": "Teks kutipan contoh kedua dari kampus lain, lebih panjang agar terlihat bagaimana tiga baris dipotong pada kartu.", "nama": "Nama Penilai 6", "peran": "Mahasiswa Sistem Informasi", "institusi": "Kampus (contoh)", "photo": "/classes/pond.webp" },
+    { "id": "lain-3", "kutipan": "Teks kutipan contoh ketiga.", "nama": "Nama Penilai 7", "peran": "Mahasiswa Teknik Geomatika", "institusi": "Kampus (contoh)", "photo": "/classes/resort.webp" },
+    { "id": "lain-4", "kutipan": "Teks kutipan contoh keempat yang berisi kritik, supaya halaman tidak hanya memuat pujian.", "nama": "Nama Penilai 8", "peran": "Mahasiswa Statistika", "institusi": "Kampus (contoh)", "photo": "/classes/bridge.webp" },
+    { "id": "lain-5", "kutipan": "Teks kutipan contoh kelima.", "nama": "Nama Penilai 9", "peran": "Mahasiswa Teknik Informatika", "institusi": "Kampus (contoh)", "photo": "/classes/viaduct.webp" }
+  ]
+}

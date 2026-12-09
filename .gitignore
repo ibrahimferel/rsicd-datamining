@@ -1,6 +1,7 @@
 # data dan cache (besar, bisa diunduh atau dihitung ulang)
 workdir/
 data/
+!web/src/data/
 cache/
 hasil/
 hasil_uji_kecil/
@@ -25,6 +26,4 @@ venv/
 .env
 .DS_Store
 parity/
-.venv-modal/
-.venv-modal/
 .venv-modal/

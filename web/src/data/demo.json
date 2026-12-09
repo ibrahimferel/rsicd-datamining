@@ -1,0 +1,102 @@
+{
+  "dummy": true,
+  "note": "Angka dan caption tetangga pada contoh ini belum berasal dari keluaran model. Jalankan scripts/make_demo.py di repo untuk menggantinya dengan hasil nyata, lalu ubah dummy menjadi false.",
+  "samples": [
+    {
+      "id": "farmland",
+      "image": "/classes/farmland.webp",
+      "trueLabel": "farmland",
+      "summary": "Benar dan yakin",
+      "result": {
+        "label": "farmland",
+        "confidence": 0.897,
+        "top_k": [
+          { "label": "farmland", "prob": 0.897 },
+          { "label": "meadow", "prob": 0.055 },
+          { "label": "bareland", "prob": 0.021 }
+        ],
+        "image_model_top": [
+          { "label": "farmland", "prob": 0.96 },
+          { "label": "meadow", "prob": 0.02 },
+          { "label": "bareland", "prob": 0.01 }
+        ],
+        "text_model_top": [
+          { "label": "farmland", "prob": 0.78 },
+          { "label": "meadow", "prob": 0.12 },
+          { "label": "bareland", "prob": 0.04 }
+        ],
+        "captions": [
+          "many pieces of farmlands are together .",
+          "green farmland divided into several rectangular plots .",
+          "a large piece of farmland with some roads beside it ."
+        ],
+        "method": "D_weighted_voting",
+        "w_img": 0.65
+      }
+    },
+    {
+      "id": "park",
+      "image": "/classes/park.webp",
+      "trueLabel": "park",
+      "summary": "Benar, tetapi tipis",
+      "result": {
+        "label": "park",
+        "confidence": 0.492,
+        "top_k": [
+          { "label": "park", "prob": 0.492 },
+          { "label": "school", "prob": 0.245 },
+          { "label": "resort", "prob": 0.059 }
+        ],
+        "image_model_top": [
+          { "label": "park", "prob": 0.52 },
+          { "label": "school", "prob": 0.21 },
+          { "label": "resort", "prob": 0.09 }
+        ],
+        "text_model_top": [
+          { "label": "park", "prob": 0.44 },
+          { "label": "school", "prob": 0.31 },
+          { "label": "square", "prob": 0.08 }
+        ],
+        "captions": [
+          "this is a park in the city .",
+          "many green trees and some buildings are in a park .",
+          "a park with a pond surrounded by buildings and trees ."
+        ],
+        "method": "D_weighted_voting",
+        "w_img": 0.65
+      }
+    },
+    {
+      "id": "storagetanks",
+      "image": "/classes/storagetanks.webp",
+      "trueLabel": "storagetanks",
+      "summary": "Salah",
+      "result": {
+        "label": "industrial",
+        "confidence": 0.533,
+        "top_k": [
+          { "label": "industrial", "prob": 0.533 },
+          { "label": "storagetanks", "prob": 0.272 },
+          { "label": "port", "prob": 0.039 }
+        ],
+        "image_model_top": [
+          { "label": "industrial", "prob": 0.55 },
+          { "label": "storagetanks", "prob": 0.3 },
+          { "label": "port", "prob": 0.06 }
+        ],
+        "text_model_top": [
+          { "label": "industrial", "prob": 0.5 },
+          { "label": "storagetanks", "prob": 0.22 },
+          { "label": "commercial", "prob": 0.09 }
+        ],
+        "captions": [
+          "next to the road is a large factory .",
+          "a factory with many white buildings and some roads .",
+          "several large round tanks are beside the factory buildings ."
+        ],
+        "method": "D_weighted_voting",
+        "w_img": 0.65
+      }
+    }
+  ]
+}
