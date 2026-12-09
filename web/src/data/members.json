@@ -1,10 +1,45 @@
 {
   "dummy": true,
   "members": [
-    { "id": "a", "name": "Nama Anggota A", "role": "Anggota A", "work": "S1: variasi augmentasi citra pada tiga backbone", "photo": "/classes/airport.webp", "links": [] },
-    { "id": "b", "name": "Nama Anggota B", "role": "Anggota B", "work": "S2: freeze vs fine-tuning pada tiga backbone", "photo": "/classes/beach.webp", "links": [] },
-    { "id": "c", "name": "Nama Anggota C", "role": "Anggota C", "work": "S3: variasi preprocessing teks", "photo": "/classes/forest.webp", "links": [] },
-    { "id": "d", "name": "Nama Anggota D", "role": "Anggota D", "work": "S4: model teks dan sumber caption", "photo": "/classes/river.webp", "links": [] },
-    { "id": "e", "name": "Nama Anggota E", "role": "Anggota E", "work": "S5: ensemble learning dan deploy", "photo": "/classes/stadium.webp", "links": [] }
+    {
+      "id": "a",
+      "name": "Ibrahim Ferel",
+      "role": "NRP 5025241049",
+      "work": "S1: variasi augmentasi citra pada tiga backbone",
+      "photo": "/members/ibrahim-ferel.webp",
+      "links": []
+    },
+    {
+      "id": "b",
+      "name": "Nama Anggota B",
+      "role": "Anggota B",
+      "work": "S2: freeze vs fine-tuning pada tiga backbone",
+      "photo": "/photos/forest.webp",
+      "links": []
+    },
+    {
+      "id": "c",
+      "name": "Nama Anggota C",
+      "role": "Anggota C",
+      "work": "S3: variasi preprocessing teks",
+      "photo": "/photos/desert.webp",
+      "links": []
+    },
+    {
+      "id": "d",
+      "name": "Nama Anggota D",
+      "role": "Anggota D",
+      "work": "S4: model teks dan sumber caption",
+      "photo": "/photos/bridge.webp",
+      "links": []
+    },
+    {
+      "id": "e",
+      "name": "Nama Anggota E",
+      "role": "Anggota E",
+      "work": "S5: ensemble learning dan deploy",
+      "photo": "/photos/river.webp",
+      "links": []
+    }
   ]
 }
