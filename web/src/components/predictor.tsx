@@ -7,10 +7,11 @@ import { UploadSimple, ArrowCounterClockwise, Copy, DownloadSimple, WarningCircl
 import type { ApiError, LabelProb, PredictResponse } from "@/lib/types";
 import { classNameId } from "@/lib/classes";
 import { pct } from "@/lib/format";
+import SlideCommit from "./slide-commit/SlideCommit";
 
 type State =
   | { s: "idle" }
-  | { s: "loading"; preview: string; name: string; slow: boolean }
+  | { s: "ready"; preview: string; name: string; file: File; slow: boolean; busy: boolean; err: string | null }
   | { s: "done"; preview: string; name: string; res: PredictResponse }
   | { s: "error"; preview: string | null; message: string };
 
@@ -56,33 +57,49 @@ export function Predictor() {
     };
   }, []);
 
-  const run = useCallback(async (file: File) => {
+  const resultRef = useRef<PredictResponse | null>(null);
+
+  // Langkah 1: pilih citra, tampilkan pratinjau, tunggu pengguna menggeser tombol.
+  const run = useCallback((file: File) => {
     if (file.size > MAX) return setSt({ s: "error", preview: null, message: "Ukuran berkas melebihi 4 MB." });
     if (!/^image\/(jpeg|png|webp)$/.test(file.type))
       return setSt({ s: "error", preview: null, message: "Gunakan citra JPG, PNG, atau WebP." });
-
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const preview = URL.createObjectURL(file);
     urlRef.current = preview;
-    setSt({ s: "loading", preview, name: file.name, slow: false });
-    const slowTimer = setTimeout(
-      () => setSt((p) => (p.s === "loading" ? { ...p, slow: true } : p)),
-      3000,
-    );
-
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/predict", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error((data as ApiError).message ?? "Terjadi kesalahan.");
-      setSt({ s: "done", preview, name: file.name, res: data as PredictResponse });
-    } catch (e) {
-      setSt({ s: "error", preview, message: e instanceof Error ? e.message : "Terjadi kesalahan." });
-    } finally {
-      clearTimeout(slowTimer);
-    }
+    resultRef.current = null;
+    setSt({ s: "ready", preview, name: file.name, file, slow: false, busy: false, err: null });
   }, []);
+
+  // Langkah 2: dipanggil SlideCommit. Promise ini memutar spinner di tombol.
+  const detect = () => {
+    if (st.s !== "ready") return;
+    const file = st.file;
+    setSt((p) => (p.s === "ready" ? { ...p, busy: true, err: null, slow: false } : p));
+    const slowTimer = setTimeout(() => setSt((p) => (p.s === "ready" && p.busy ? { ...p, slow: true } : p)), 3000);
+    const fd = new FormData();
+    fd.append("file", file);
+    return fetch("/api/predict", { method: "POST", body: fd })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error((data as ApiError).message ?? "Terjadi kesalahan.");
+        resultRef.current = data as PredictResponse;
+      })
+      .catch((e: unknown) => {
+        const message = e instanceof Error ? e.message : "Terjadi kesalahan.";
+        setSt((p) => (p.s === "ready" ? { ...p, busy: false, slow: false, err: message } : p));
+        throw e;
+      })
+      .finally(() => clearTimeout(slowTimer));
+  };
+
+  // Langkah 3: setelah pil "Selesai" tampil sebentar, pindah ke halaman hasil.
+  const showResult = () => {
+    setTimeout(() => {
+      const res = resultRef.current;
+      setSt((p) => (p.s === "ready" && res ? { s: "done", preview: p.preview, name: p.name, res } : p));
+    }, 650);
+  };
 
   const pickSample = async (key: string) => {
     const blob = await (await fetch(`/classes/${key}.webp`)).blob();
@@ -109,8 +126,8 @@ export function Predictor() {
   };
 
   /* B1 dan B2: panel unggah, pratinjau, dan proses */
-  if (st.s === "idle" || st.s === "error" || st.s === "loading") {
-    const busy = st.s === "loading";
+  if (st.s === "idle" || st.s === "error" || st.s === "ready") {
+    const busy = st.s === "ready" && st.busy;
     return (
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div>
@@ -130,23 +147,35 @@ export function Predictor() {
               drag ? "border-accent bg-accent-soft" : "border-line bg-surface"
             }`}
           >
-            {st.s === "loading" || (st.s === "error" && st.preview) ? (
+            {st.s === "ready" ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={st.preview ?? ""}
-                  alt="Pratinjau citra yang diunggah"
-                  className={`max-h-72 rounded-[var(--radius-inner)] object-contain ${busy ? "opacity-60" : ""}`}
-                />
-                {busy && (
-                  <div role="status" className="mt-5">
-                    <p className="font-semibold">Memproses citra…</p>
-                    {st.slow && (
-                      <p className="mt-1 max-w-sm text-sm text-muted">
-                        Model sedang dibangunkan. Unggahan pertama bisa memakan sampai sekitar 20 detik.
-                      </p>
-                    )}
-                  </div>
+                <img src={st.preview} alt="Pratinjau citra yang diunggah" className="max-h-72 rounded-[var(--radius-inner)] object-contain" />
+                <p className="mt-3 max-w-xs truncate text-sm text-muted">{st.name}</p>
+                <div className="mt-6">
+                  <SlideCommit
+                    label="Geser untuk deteksi"
+                    doneLabel="Selesai"
+                    errorLabel="Gagal mendeteksi"
+                    onConfirm={detect}
+                    onDone={showResult}
+                    trackColor="#e9f5ea"
+                    handleColor="#1f7a42"
+                    successColor="#1f7a42"
+                    dangerColor="#e07a3f"
+                    width={300}
+                    height={60}
+                    radius={30}
+                    holdMs={0}
+                  />
+                </div>
+                <div role="status" className="mt-4 min-h-10 max-w-sm text-sm text-muted">
+                  {st.busy && (st.slow ? "Model sedang dibangunkan. Deteksi pertama bisa memakan sampai sekitar 20 detik." : "Mendeteksi jenis lahan…")}
+                </div>
+                {!st.busy && (
+                  <button type="button" onClick={() => input.current?.click()} className="text-sm font-medium text-accent underline-offset-4 hover:underline">
+                    Ganti citra
+                  </button>
                 )}
               </>
             ) : (
@@ -178,10 +207,10 @@ export function Predictor() {
             />
           </div>
 
-          {st.s === "error" && (
+          {(st.s === "error" || (st.s === "ready" && st.err)) && (
             <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-warm/10 px-4 py-3 text-sm text-ink">
               <WarningCircle size={20} weight="bold" className="mt-px shrink-0 text-warm" aria-hidden />
-              {st.message}
+              {st.s === "error" ? st.message : st.s === "ready" ? `${st.err} Geser lagi untuk mencoba ulang.` : null}
             </p>
           )}
         </div>
@@ -259,7 +288,7 @@ export function Predictor() {
           <p className="mt-1 text-sm text-muted">Deskripsi dari citra latih yang paling mirip.</p>
           <ul className="mt-4 space-y-2">
             {r.captions.map((c) => (
-              <li key={c} className="rounded-xl bg-bg px-4 py-2.5 font-mono text-[0.82rem]">{c}</li>
+              <li key={c} className="rounded-xl bg-surface-2 px-4 py-2.5 font-mono text-[0.82rem]">{c}</li>
             ))}
           </ul>
         </section>
