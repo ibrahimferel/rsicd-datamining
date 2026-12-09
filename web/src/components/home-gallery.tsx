@@ -27,14 +27,14 @@ export function HomeGallery() {
   const [i, setI] = useState(0);
   const it = ITEMS[i];
   return (
-    <section className="py-24 md:py-28">
+    <section className="py-20">
       <Container>
         <SectionHeading
           title="Jenis Lahan yang Dikenali"
           icon={<MapTrifold size={26} weight="light" />}
           lead="Ada 31 jenis lahan dalam dataset. Berikut sebagian, beserta ciri yang biasanya terlihat dari udara."
         />
-        <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 md:aspect-[21/9]">
+        <div className="relative mt-8 h-[min(56vw,22rem)] overflow-hidden rounded-[var(--radius-card)] bg-surface-2 md:h-[min(48vh,26rem)]">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={it.key}
@@ -48,12 +48,12 @@ export function HomeGallery() {
             </motion.div>
           </AnimatePresence>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
-          <div className="absolute inset-x-6 bottom-6 max-w-md text-white md:inset-x-10 md:bottom-10">
-            <p className="text-2xl font-medium md:text-3xl">{classNameId(it.key)}</p>
-            <p className="mt-2 font-light text-white/90">{it.note}</p>
+          <div className="absolute inset-x-5 bottom-5 max-w-md text-white md:inset-x-8 md:bottom-7">
+            <p className="text-xl font-medium md:text-2xl">{classNameId(it.key)}</p>
+            <p className="mt-1.5 text-sm font-light text-white/90 md:text-base">{it.note}</p>
           </div>
         </div>
-        <div role="tablist" aria-label="Pilih jenis lahan" className="mt-3 flex gap-2 overflow-x-auto pb-2">
+        <div role="tablist" aria-label="Pilih jenis lahan" className="mt-3 flex gap-2 overflow-x-auto p-1 pb-2">
           {ITEMS.map((x, idx) => (
             <button
               key={x.key}
@@ -61,7 +61,7 @@ export function HomeGallery() {
               aria-selected={idx === i}
               aria-label={classNameId(x.key)}
               onClick={() => setI(idx)}
-              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl transition-all duration-300 md:h-20 md:w-28 ${
+              className={`relative h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-lg transition-all duration-300 md:h-14 md:w-20 ${
                 idx === i ? "ring-2 ring-accent ring-offset-2" : "opacity-60 hover:opacity-100"
               }`}
             >
