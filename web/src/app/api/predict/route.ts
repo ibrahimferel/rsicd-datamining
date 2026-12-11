@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = sniffImage(bytes);
-  if (!kind) return err(415, "bad_type", "Gunakan citra JPG, PNG, atau WebP.");
+  if (kind !== "jpeg" && kind !== "png") return err(415, "bad_type", "Gunakan citra JPG, JPEG, atau PNG.");
 
   if (process.env.TERRATUTUR_MOCK === "1") {
     await new Promise((r) => setTimeout(r, 900));

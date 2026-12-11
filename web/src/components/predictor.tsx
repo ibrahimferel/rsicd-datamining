@@ -62,8 +62,8 @@ export function Predictor() {
   // Langkah 1: pilih citra, tampilkan pratinjau, tunggu pengguna menggeser tombol.
   const run = useCallback((file: File) => {
     if (file.size > MAX) return setSt({ s: "error", preview: null, message: "Ukuran berkas melebihi 4 MB." });
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type))
-      return setSt({ s: "error", preview: null, message: "Gunakan citra JPG, PNG, atau WebP." });
+    if (!/^image\/(jpeg|png)$/.test(file.type))
+      return setSt({ s: "error", preview: null, message: "Format tidak didukung. Gunakan citra JPG, JPEG, atau PNG." });
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const preview = URL.createObjectURL(file);
     urlRef.current = preview;
@@ -102,8 +102,14 @@ export function Predictor() {
   };
 
   const pickSample = async (key: string) => {
-    const blob = await (await fetch(`/classes/${key}.webp`)).blob();
-    run(new File([blob], `${key}.webp`, { type: "image/webp" }));
+    try {
+      const response = await fetch(`/classes/${key}.png`);
+      if (!response.ok) throw new Error("Sample tidak dapat dimuat. Silakan pilih kembali.");
+      const blob = await response.blob();
+      run(new File([blob], `${key}.png`, { type: "image/png" }));
+    } catch {
+      setSt({ s: "error", preview: null, message: "Sample tidak dapat dimuat. Silakan pilih kembali." });
+    }
   };
 
   const reset = () => {
@@ -184,7 +190,7 @@ export function Predictor() {
                   <UploadSimple size={26} weight="bold" aria-hidden />
                 </span>
                 <p className="mt-4 font-display text-xl font-bold">Letakkan citra di sini</p>
-                <p className="mt-1 text-sm text-muted">JPG, PNG, atau WebP, maksimal 4 MB.</p>
+                <p className="mt-1 text-sm text-muted">JPG, JPEG, atau PNG, maksimal 4 MB.</p>
                 <button
                   type="button"
                   onClick={() => input.current?.click()}
@@ -197,7 +203,7 @@ export function Predictor() {
             <input
               ref={input}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png"
               className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -218,7 +224,7 @@ export function Predictor() {
         <aside className="space-y-6">
           <div className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
             <h2 className="text-lg">Tidak punya citra?</h2>
-            <p className="mt-1 text-sm text-muted">Pakai salah satu contoh dari dataset.</p>
+            <p className="mt-1 text-sm text-muted">Klik salah satu contoh citra di bawah untuk langsung menggunakannya.</p>
             <div className="mt-4 grid grid-cols-3 gap-2.5">
               {SAMPLES.map((k) => (
                 <button
@@ -229,7 +235,7 @@ export function Predictor() {
                   className="group relative aspect-square overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line transition-transform duration-300 active:scale-95 disabled:opacity-50"
                   aria-label={`Coba contoh ${classNameId(k)}`}
                 >
-                  <Image src={`/classes/${k}.webp`} alt="" fill sizes="120px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <Image src={`/classes/${k}.png`} alt="" draggable={false} fill sizes="120px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
                 </button>
               ))}
             </div>
