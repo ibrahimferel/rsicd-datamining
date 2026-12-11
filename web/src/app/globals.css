@@ -94,25 +94,67 @@ p { text-wrap: pretty; }
   }
 }
 
-/* Teks bacaan blog */
-.prose-tt { max-width: 65ch; }
-.prose-tt > * + * { margin-top: 1.1em; }
-.prose-tt h2 { font-size: 1.75rem; margin-top: 2.2em; }
-.prose-tt h3 { font-size: 1.3rem; margin-top: 1.8em; }
-.prose-tt p, .prose-tt li { color: color-mix(in srgb, var(--ink) 88%, transparent); font-size: 1.05rem; }
-.prose-tt ul { list-style: disc; padding-left: 1.4em; }
-.prose-tt ol { list-style: decimal; padding-left: 1.4em; }
-.prose-tt li + li { margin-top: 0.4em; }
-.prose-tt a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.prose-tt strong { font-weight: 650; }
-.prose-tt code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.15em 0.4em; border-radius: 6px; }
-.prose-tt pre { background: var(--surface-2); padding: 1rem 1.25rem; border-radius: var(--radius-inner); overflow-x: auto; font-size: 0.9rem; }
-.prose-tt pre code { background: none; padding: 0; }
-.prose-tt table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.prose-tt th, .prose-tt td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
-.prose-tt th { font-weight: 650; }
-.prose-tt blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); }
-.prose-tt img { border-radius: var(--radius-inner); }
+/* Teks bacaan blog. Hanya anak langsung yang diberi gaya, supaya komponen di dalamnya tidak ikut berubah. */
+.prose-tt { max-width: 70ch; counter-reset: h2; }
+.prose-tt > * + * { margin-top: 1.15em; }
+.prose-tt > h2 { font-size: 1.75rem; margin-top: 2.6em; padding-top: 0.2em; display: flex; align-items: baseline; gap: 0.75rem; }
+.prose-tt > h2::before {
+  counter-increment: h2;
+  content: counter(h2, decimal-leading-zero);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3em 0.6em;
+  border-radius: 999px;
+  transform: translateY(-0.25em);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.prose-tt > h2:nth-of-type(4n + 2)::before { background: color-mix(in srgb, var(--sky) 12%, white); color: var(--sky); }
+.prose-tt > h2:nth-of-type(4n + 3)::before { background: color-mix(in srgb, var(--violet) 12%, white); color: var(--violet); }
+.prose-tt > h2:nth-of-type(4n + 4)::before { background: color-mix(in srgb, var(--warm) 14%, white); color: var(--warm); }
+.prose-tt > h2 a { color: inherit; }
+.prose-tt > h3 { font-size: 1.25rem; margin-top: 1.9em; color: var(--accent-strong); }
+.prose-tt > p, .prose-tt > ul:not(.not-prose) > li, .prose-tt > ol:not(.not-prose) > li { color: color-mix(in srgb, var(--ink) 86%, transparent); font-size: 1.06rem; line-height: 1.78; }
+.prose-tt > ul:not(.not-prose) { list-style: none; padding-left: 0.2em; }
+.prose-tt > ul:not(.not-prose) > li { position: relative; padding-left: 1.5em; }
+.prose-tt > ul:not(.not-prose) > li::before { content: ""; position: absolute; left: 0.25em; top: 0.72em; width: 0.5em; height: 0.5em; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
+.prose-tt > ol:not(.not-prose) { list-style: none; counter-reset: li; padding-left: 0; }
+.prose-tt > ol:not(.not-prose) > li { position: relative; padding-left: 2.4em; counter-increment: li; }
+.prose-tt > ol:not(.not-prose) > li::before { content: counter(li); position: absolute; left: 0; top: 0.2em; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 999px; font-family: var(--font-mono); font-size: 0.8rem; background: var(--accent-soft); color: var(--accent-strong); }
+.prose-tt > ul:not(.not-prose) > li + li, .prose-tt > ol:not(.not-prose) > li + li { margin-top: 0.55em; }
+.prose-tt > p a, .prose-tt > ul a, .prose-tt > ol:not(.not-prose) a { color: var(--accent-strong); font-weight: 500; text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 3px; text-underline-offset: 3px; transition: text-decoration-color 0.2s; }
+.prose-tt > p a:hover, .prose-tt > ul a:hover, .prose-tt > ol:not(.not-prose) a:hover { text-decoration-color: var(--accent); }
+.prose-tt > p strong, .prose-tt > ul strong, .prose-tt > ol:not(.not-prose) strong {
+  font-weight: 650;
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--lime) 75%, transparent) 58%);
+  padding: 0 0.12em;
+  border-radius: 2px;
+}
+.prose-tt > p code, .prose-tt li code { font-family: var(--font-mono); font-size: 0.86em; background: color-mix(in srgb, var(--violet) 10%, white); color: var(--violet); padding: 0.15em 0.45em; border-radius: 6px; }
+.prose-tt > pre { background: var(--surface-2); padding: 1rem 1.25rem; border-radius: var(--radius-inner); overflow-x: auto; font-size: 0.9rem; }
+.prose-tt > div > table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.prose-tt > div > table th, .prose-tt > div > table td { text-align: left; padding: 0.75rem 0.95rem; border-bottom: 1px solid var(--line); }
+.prose-tt > div > table thead th { font-weight: 600; background: var(--accent-soft); color: var(--accent-strong); }
+.prose-tt > div > table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 60%, white); }
+.prose-tt > div > table tbody tr:last-child td { border-bottom: 0; }
+.prose-tt > div > table tbody tr:hover td { background: color-mix(in srgb, var(--lime) 22%, white); }
+.prose-tt > blockquote { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--lime) 22%, white); padding: 1rem 1.25rem; border-radius: 0 var(--radius-inner) var(--radius-inner) 0; font-size: 1.08rem; color: var(--ink); }
+
+/* Kartu angka dan langkah bernomor di blog, warnanya bergiliran. */
+.tt-stats > div:nth-child(4n + 1) { background: var(--accent-soft); color: var(--accent-strong); }
+.tt-stats > div:nth-child(4n + 2) { background: color-mix(in srgb, var(--sky) 10%, white); color: var(--sky); }
+.tt-stats > div:nth-child(4n + 3) { background: color-mix(in srgb, var(--violet) 10%, white); color: var(--violet); }
+.tt-stats > div:nth-child(4n + 4) { background: color-mix(in srgb, var(--warm) 12%, white); color: var(--warm); }
+.tt-steps { counter-reset: step; }
+.tt-steps > li .tt-dot::before { counter-increment: step; content: counter(step); }
+.tt-steps > li:nth-child(5n + 1) .tt-dot { background: var(--accent); }
+.tt-steps > li:nth-child(5n + 2) .tt-dot { background: var(--sky); }
+.tt-steps > li:nth-child(5n + 3) .tt-dot { background: var(--violet); }
+.tt-steps > li:nth-child(5n + 4) .tt-dot { background: var(--warm); }
+.tt-steps > li:nth-child(5n + 5) .tt-dot { background: var(--water); }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee { animation: marquee 38s linear infinite; }

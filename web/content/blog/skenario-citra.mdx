@@ -1,0 +1,68 @@
+---
+title: "Skenario 1 dan 2: Augmentasi Citra dan Teknik Pelatihan"
+summary: "Pengaruh augmentasi pada tiga backbone CNN serta perbandingan freeze, fine-tuning parsial, dan fine-tuning penuh."
+date: "2026-12-10"
+status: "Terbit"
+tag: "Skenario"
+order: 4
+cover: "/blog/cover-citra.webp"
+points:
+  - "Augmentasi hanya meningkatkan skor ResNet50, sedangkan pada dua backbone lain skornya sedikit turun."
+  - "MobileNetV3 tanpa augmentasi terpilih pada skenario 1 dengan F1 uji 0,9011."
+  - "Fine-tuning parsial meningkatkan F1 uji MobileNetV3 menjadi 0,9147 dan digunakan pada model final."
+---
+
+Skenario 1 dan 2 berfokus pada jalur citra. Pada kedua skenario, varian dipilih berdasarkan skor validasi, sedangkan skor uji hanya digunakan untuk pelaporan.
+
+## Skenario 1: Augmentasi Citra
+
+Skenario ini menguji apakah augmentasi pada citra latih dapat meningkatkan akurasi. Pengujian dilakukan pada tiga backbone, yaitu **ResNet50, EfficientNet-B0, dan MobileNetV3**, dengan empat tingkat augmentasi berikut.
+
+- **A** tanpa augmentasi, hanya pengubahan ukuran dan normalisasi
+- **B** flip horizontal dan vertikal
+- **C** flip, rotasi, dan random crop
+- **D** seluruh augmentasi C ditambah perubahan brightness dan contrast
+
+![Contoh hasil empat tingkat augmentasi pada satu citra](/notebook/augmentasi-contoh.webp)
+
+Backbone dibekukan dan digunakan sebagai pengekstrak fitur, kemudian fitur diklasifikasikan dengan Logistic Regression. Total terdapat **12 varian**.
+
+<AugmentationMatrix />
+
+Pada data uji, augmentasi hanya meningkatkan skor ResNet50 sekitar 0,9 sampai 1,1 poin. Pada EfficientNet-B0 dan MobileNetV3, augmentasi justru sedikit menurunkan skor. Jika dirata-ratakan pada ketiga backbone, **varian A tanpa augmentasi memiliki skor validasi tertinggi**.
+
+![F1 uji, waktu, dan ukuran model untuk 12 varian](/notebook/s1-hasil-augmentasi.webp)
+
+![Trade-off F1 validasi dan waktu total. Huruf menunjukkan augmentasi, bentuk titik menunjukkan model](/notebook/s1-tradeoff.webp)
+
+Varian terpilih adalah **MobileNetV3 tanpa augmentasi** dengan F1 validasi 0,8900 dan F1 uji 0,9011. Model ini juga memiliki ukuran sekitar 17 MB dan waktu ekstraksi fitur tercepat di antara ketiga backbone.
+
+<Callout type="warn" title="Selisih peringkat yang kecil">
+  Selisih skor validasi antara peringkat pertama dan kedua hanya 0,0028. Dengan data validasi sekitar 35 citra per kelas, selisih tersebut belum tentu bermakna.
+</Callout>
+
+![Matriks kebingungan MobileNetV3 tanpa augmentasi pada data uji](/notebook/s1-model-final.webp)
+
+## Skenario 2: Teknik Pelatihan Backbone
+
+Pada skenario 1, seluruh backbone masih menggunakan bobot ImageNet yang dibekukan. Skenario 2 menguji apakah melatih ulang backbone dengan citra RSICD dapat meningkatkan skor. Tiga teknik diuji pada ketiga backbone tanpa augmentasi selama 6 epoch.
+
+1. **Freeze**, yaitu seluruh backbone dibekukan dan hanya classifier yang dilatih.
+2. **Fine-tuning parsial**, yaitu blok awal tetap dibekukan, sedangkan dua stage terakhir dan classification head ikut dilatih.
+3. **Fine-tuning penuh**, yaitu seluruh lapisan ikut dilatih.
+
+<FinetuneChart />
+
+Fine-tuning parsial memperoleh skor validasi tertinggi pada ketiga backbone. Pada MobileNetV3, F1 uji meningkat dari 0,9011 menjadi **0,9147**, sedangkan fine-tuning penuh turun menjadi 0,8916.
+
+Dari sisi komputasi, fine-tuning parsial juga lebih efisien. Waktu latihnya 1,5 sampai 2,3 kali lebih singkat dibanding fine-tuning penuh, dengan pemakaian VRAM sekitar sepertiga sampai separuhnya.
+
+![F1 uji, kurva belajar per epoch, dan trade-off waktu setiap teknik](/notebook/s2-hasil-fine-tuning.webp)
+
+<Details title="Rincian konfigurasi fine-tuning">
+  Pada fine-tuning parsial, bagian yang dilatih adalah dua stage terakhir backbone (layer4 untuk ResNet50) beserta classification head. Optimizer yang digunakan adalah AdamW dengan weight decay 1e-4 dan penjadwal OneCycleLR. Learning rate maksimum adalah 1e-4 untuk backbone dan 1e-3 untuk head, dengan batch size 64 dan mixed precision di GPU. F1 validasi hanya dipantau pada setiap epoch dan tidak digunakan untuk memilih epoch, sehingga model yang dipakai adalah hasil epoch keenam.
+</Details>
+
+## Kesimpulan
+
+MobileNetV3 dengan fine-tuning parsial digunakan sebagai **model citra pada model final**. MobileNetV3 beku tetap disimpan karena digunakan oleh jalur teks untuk mencari citra yang mirip.

@@ -1,0 +1,68 @@
+---
+title: "Hasil Model Final"
+summary: "Susunan model final, kontribusi setiap komponen, penentuan bobot citra, dan analisis kelas yang masih sering tertukar."
+date: "2026-12-10"
+status: "Terbit"
+tag: "Hasil"
+order: 7
+featured: true
+cover: "/blog/cover-final.webp"
+points:
+  - "Model final memperoleh F1 makro 0,9216 dan akurasi 0,9231 pada 1.093 citra uji."
+  - "Penambahan jalur teks meningkatkan F1 makro sebesar 0,69 poin dibanding model citra saja."
+  - "Bobot citra 0,65 memberikan skor validasi tertinggi dan digunakan pada aplikasi."
+---
+
+Model final menggabungkan hasil terbaik dari kelima skenario. Model ini dievaluasi pada **1.093 citra uji** yang tidak digunakan selama pemilihan model.
+
+<Stats>
+  <Stat value="0,9216" label="F1 makro pada data uji" />
+  <Stat value="0,9231" label="akurasi pada data uji" />
+  <Stat value="+0,69" label="poin F1 dibanding model citra saja" />
+  <Stat value="0,65" label="bobot citra pada weighted voting" />
+</Stats>
+
+## Susunan Model Final
+
+<Steps>
+  <Step title="MobileNetV3 dengan fine-tuning parsial">Hasil skenario 1 dan 2. Model ini menghasilkan probabilitas citra untuk 31 kelas.</Step>
+  <Step title="MobileNetV3 beku untuk retrieval">Model ini mengubah citra menjadi fitur untuk mencari tiga citra latih yang paling mirip berdasarkan cosine similarity.</Step>
+  <Step title="Praproses caption">Caption ketiga citra tersebut dibersihkan dengan praproses varian D, termasuk masking nama kelas (skenario 3).</Step>
+  <Step title="TF-IDF dan Logistic Regression">Caption yang telah dibersihkan diklasifikasikan untuk menghasilkan probabilitas teks (skenario 4).</Step>
+  <Step title="Weighted voting">Probabilitas citra dan teks digabungkan dengan bobot 0,65 dan 0,35 (skenario 5).</Step>
+</Steps>
+
+Model final menggunakan **dua MobileNetV3**. Model dengan fine-tuning parsial memprediksi kelas, sedangkan model beku hanya digunakan untuk mencari citra yang mirip. Bank fitur untuk pencarian dibuat dari model beku, sehingga model tersebut tetap digunakan tanpa perubahan.
+
+## Kontribusi Setiap Komponen
+
+Tabel berikut menunjukkan skor beberapa konfigurasi pada data uji yang sama.
+
+| Konfigurasi | F1 makro uji |
+| --- | --- |
+| MobileNetV3 beku tanpa teks | 0,9011 |
+| MobileNetV3 beku dan teks retrieval dengan weighted voting | 0,9085 |
+| MobileNetV3 parsial tanpa teks | 0,9147 |
+| **Model final**, MobileNetV3 parsial dan teks retrieval dengan weighted voting | **0,9216** |
+
+Fine-tuning parsial memberikan peningkatan terbesar pada jalur citra. Penambahan jalur teks kemudian menambah **0,69 poin** F1 makro. Dibandingkan weighted voting dengan backbone beku, terdapat 42 citra uji yang berubah menjadi benar dan 29 citra yang berubah menjadi salah, sehingga terdapat tambahan bersih 13 prediksi benar.
+
+## Penentuan Bobot Citra
+
+Bobot citra diuji dari 0 sampai 1 dengan interval 0,05. Geser slider pada grafik berikut untuk melihat perubahan skornya.
+
+<WeightSlider />
+
+Bobot **0,65** memberikan skor validasi tertinggi (0,9092) dan skor uji 0,9216. Pada rentang bobot 0,55 sampai 0,95, hasilnya selalu sama atau lebih baik dibanding model citra saja. Artinya, peningkatan tidak hanya bergantung pada satu nilai bobot tertentu.
+
+## Kelas yang Masih Sering Tertukar
+
+Kelas playground paling sering diprediksi sebagai playfields karena keduanya sama-sama berupa lapangan hijau dengan garis putih apabila dilihat dari atas. Pasangan center dan church juga masih sering tertukar karena keduanya berupa bangunan besar dengan atap lebar.
+
+![Selisih F1 per kelas antara weighted voting dan model citra saja dengan backbone beku](/notebook/s5-pemilihan-ensemble.webp)
+
+![Matriks kebingungan weighted voting dengan backbone beku pada data uji](/notebook/s5-pemilihan-ensemble-2.webp)
+
+## Kebutuhan Deployment
+
+Aplikasi memerlukan dua bobot MobileNetV3 dengan ukuran sekitar 17 MB masing-masing, model TF-IDF dan Logistic Regression, serta bank fitur citra latih untuk retrieval. Model final inilah yang digunakan pada halaman Produk.

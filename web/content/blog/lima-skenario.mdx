@@ -1,40 +1,33 @@
 ---
-title: "Lima skenario, lima perbandingan"
-summary: "Setiap skenario membandingkan satu hal saja, supaya jawaban tiap pertanyaan bisa dipertanggungjawabkan."
-date: "2026-12-09"
-status: "Draf"
+title: "Ringkasan Lima Skenario Pengujian"
+summary: "Tujuan, cara pengujian, hasil utama, dan keputusan dari setiap skenario yang membentuk model final."
+date: "2026-12-10"
+status: "Terbit"
 tag: "Skenario"
-cover: "/notebook/s5-ringkasan.webp"
+order: 2
+cover: "/blog/cover-skenario.webp"
+points:
+  - "Setiap skenario membandingkan beberapa varian untuk menjawab satu pertanyaan."
+  - "Pemilihan varian menggunakan data validasi atau cross-validation, sedangkan data uji hanya untuk pelaporan."
+  - "Skenario 1 dan 2 membentuk jalur citra, skenario 3 dan 4 membentuk jalur teks, dan skenario 5 menggabungkan keduanya."
 ---
 
-Kami membagi pekerjaan menjadi lima skenario. Aturannya sederhana: tiap skenario harus membandingkan sesuatu, bukan hanya mencoba satu cara.
+Pengembangan model dibagi menjadi lima skenario. Setiap skenario membandingkan beberapa varian agar keputusan yang diambil memiliki dasar yang jelas. **Pemilihan varian selalu menggunakan data validasi atau cross-validation**, sedangkan data uji hanya digunakan untuk melaporkan skor.
 
-## S1. Augmentasi citra
+Kartu di bawah ini merangkum setiap skenario. Geser kartu atau gunakan tombol panah untuk berpindah skenario.
 
-Membandingkan beberapa variasi augmentasi pada tiga backbone citra. Pertanyaannya: apakah memutar, membalik, dan mengubah warna benar-benar membantu pada citra udara.
+<ScenarioCarousel />
 
-![Hasil variasi augmentasi](/notebook/s1-hasil-augmentasi.webp)
+## Ringkasan Keputusan
 
-## S2. Beku atau dilatih ulang
+| Skenario | Fokus | Keputusan | F1 makro uji |
+| --- | --- | --- | --- |
+| S1 | Augmentasi citra | MobileNetV3 tanpa augmentasi | 0,9011 |
+| S2 | Teknik pelatihan backbone | MobileNetV3 dengan fine-tuning parsial | 0,9147 |
+| S3 | Praproses teks | Varian D dengan masking nama kelas | 0,7752 |
+| S4 | Model teks dan sumber caption | TF-IDF + LR dengan caption retrieval | 0,7836 |
+| S5 | Metode ensemble | Weighted voting dengan bobot citra 0,65 | 0,9216 |
 
-Membandingkan backbone yang dibekukan dengan yang dilatih ulang sebagian, pada tiga backbone yang sama. Hasil skenario ini yang membuat jalur citra akhirnya memakai MobileNetV3 parsial.
+Skor S3 dan S4 merupakan skor model teks saja, sehingga lebih rendah dari skor jalur citra. Skor S5 merupakan skor **model final** yang menggabungkan kedua jalur.
 
-![Hasil fine-tuning](/notebook/s2-hasil-fine-tuning.webp)
-
-## S3. Praproses teks
-
-Membandingkan cara membersihkan caption sebelum diubah menjadi fitur teks, misalnya dengan atau tanpa lemmatization.
-
-![Perbandingan praproses teks](/notebook/s3-preprocessing-teks.webp)
-
-## S4. Model teks dan sumber caption
-
-Membandingkan model teks, dan membandingkan caption manusia dengan caption hasil retrieval. Retrieval penting karena pada saat produk dipakai, citra baru tidak punya caption.
-
-![Caption retrieval dibanding caption manusia](/notebook/s4-retrieval-vs-manusia.webp)
-
-## S5. Ensemble
-
-Membandingkan cara menggabungkan jalur citra dan jalur teks. Voting berbobot dipilih sebagai metode akhir.
-
-![Ringkasan ensemble](/notebook/s5-ringkasan.webp)
+Pembahasan lengkap setiap skenario tersedia pada tulisan terpisah. Tautannya terdapat di bagian bawah setiap kartu.

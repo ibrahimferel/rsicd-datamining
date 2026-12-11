@@ -1,0 +1,71 @@
+---
+title: "Skenario 5: Pemilihan Metode Ensemble"
+summary: "Perbandingan soft voting, weighted voting, stacking, dan early fusion untuk menggabungkan model citra dan model teks."
+date: "2026-12-10"
+status: "Terbit"
+tag: "Hasil"
+order: 6
+cover: "/blog/cover-ensemble.webp"
+points:
+  - "Metode ensemble dipilih dengan nested 5-fold cross-validation pada data latih."
+  - "Weighted voting memperoleh rata-rata CV tertinggi di antara metode ensemble, yaitu 0,9238."
+  - "Stacking memperoleh skor terendah dan berada di bawah weighted voting pada kelima lipatan."
+---
+
+Skenario 5 merupakan skenario wajib, yaitu menggabungkan model citra dan model teks melalui ensemble learning. Empat metode dibandingkan pada skenario ini.
+
+- **Soft voting**, yaitu rata-rata probabilitas citra dan teks dengan bobot 50:50.
+- **Weighted voting**, yaitu rata-rata berbobot dengan bobot citra yang dicari terlebih dahulu.
+- **Stacking**, yaitu model Logistic Regression kedua yang belajar dari probabilitas kedua jalur.
+- **Early fusion**, yaitu penggabungan fitur citra dan fitur teks sebelum klasifikasi.
+
+Model citra saja dan model teks saja juga dihitung sebagai pembanding.
+
+## Metode Pemilihan
+
+Data validasi hanya berisi sekitar 35 citra per kelas. Dengan jumlah tersebut, perubahan prediksi pada beberapa citra saja sudah dapat mengubah urutan metode. Karena itu, pemilihan metode dilakukan dengan **nested 5-fold cross-validation** pada data latih.
+
+<Steps>
+  <Step title="Bagi data latih">Data latih dibagi menjadi lima lipatan dengan proporsi kelas yang sama.</Step>
+  <Step title="Latih dan cari bobot">Pada setiap putaran, empat lipatan digunakan untuk melatih model, mencari bobot weighted voting, dan melatih meta-classifier stacking.</Step>
+  <Step title="Nilai pada lipatan sisa">Satu lipatan yang tersisa digunakan untuk menghitung F1 makro setiap metode.</Step>
+  <Step title="Rata-ratakan hasil">Skor kelima putaran dirata-ratakan, dan metode dengan rata-rata tertinggi dipilih.</Step>
+</Steps>
+
+<Details title="Rincian nested cross-validation">
+  Pada setiap lipatan luar, probabilitas out-of-fold pada empat lipatan latih dihitung lagi dengan 4-fold cross-validation di dalamnya. Probabilitas tersebut digunakan untuk mencari bobot weighted voting dan melatih meta-classifier stacking, sehingga tidak ada informasi dari lipatan penilaian yang ikut digunakan.
+</Details>
+
+## Hasil Cross-Validation
+
+<EnsembleCV />
+
+Weighted voting memperoleh rata-rata tertinggi di antara metode ensemble, yaitu **0,9238**. Stacking memperoleh skor terendah (0,9069) dan berada di bawah weighted voting pada kelima lipatan.
+
+Selisih antara weighted voting, early fusion, dan soft voting sangat kecil dan rentang skornya saling tumpang tindih. Weighted voting dipilih karena memiliki rata-rata tertinggi serta mudah diterapkan pada aplikasi.
+
+![Skor setiap lipatan CV untuk setiap metode](/notebook/s5-cv-ensemble.webp)
+
+## Kontribusi Caption Retrieval
+
+Pada cross-validation dengan backbone beku, skor model citra saja mencapai 0,9239, hampir sama dengan weighted voting. Hal ini terjadi karena caption retrieval diambil dari citra yang mirip menurut fitur MobileNetV3 yang sama, sehingga informasinya banyak tumpang tindih dengan model citra.
+
+Kondisi berbeda terlihat pada caption manusia. Seluruh metode ensemble meningkat jauh di atas model citra saja, dengan skor tertinggi 0,9583 pada early fusion. Hal ini menunjukkan bahwa **teks dapat membantu apabila membawa informasi yang belum ditangkap oleh model citra**.
+
+<Callout type="tip" title="Penerapan pada model final">
+  Pada model final, weighted voting diterapkan pada MobileNetV3 dengan fine-tuning parsial. Dengan konfigurasi ini, caption retrieval memberikan tambahan sekitar 0,7 poin F1 makro pada data uji. Pembahasannya terdapat pada tulisan Hasil Model Final.
+</Callout>
+
+## Hasil pada Data Uji dengan Backbone Beku
+
+| Metode | F1 CV (dasar pemilihan) | F1 uji |
+| --- | --- | --- |
+| Citra saja | 0,9239 | 0,9011 |
+| Soft voting | 0,9218 | 0,9050 |
+| Weighted voting (terpilih) | 0,9238 | 0,9085 |
+| Stacking | 0,9069 | 0,8765 |
+| Early fusion | 0,9234 | 0,9105 |
+
+Pada data uji, early fusion sedikit lebih tinggi dari weighted voting dengan selisih 0,0020. Pilihan metode tidak diubah karena pemilihan berdasarkan data uji akan membuat skor uji tidak lagi objektif.
+
+![F1 uji setiap metode untuk caption retrieval dan caption manusia, serta pencarian bobot citra](/notebook/s5-ringkasan.webp)

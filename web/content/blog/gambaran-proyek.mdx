@@ -1,35 +1,60 @@
 ---
-title: "Gambaran proyek dan alur modelnya"
-summary: "Dari dataset RSICD sampai satu label jenis lahan: apa yang kami bangun dan kenapa memakai dua jalur."
+title: "Gambaran Umum Proyek TerraTutur"
+summary: "Latar belakang, dataset yang digunakan, dan alur model klasifikasi jenis lahan dari citra udara dan teks."
 date: "2026-12-09"
-status: "Draf"
+status: "Terbit"
 tag: "Ringkasan"
-cover: "/notebook/contoh-citra-dan-caption.webp"
+order: 1
+cover: "/blog/cover-gambaran.webp"
+points:
+  - "TerraTutur mengklasifikasikan citra udara ke dalam 31 jenis lahan."
+  - "Model menggabungkan informasi dari citra dan dari caption teks melalui ensemble learning."
+  - "Model final memperoleh F1 makro 0,9216 dan akurasi 0,9231 pada data uji."
 ---
 
-TerraTutur adalah proyek akhir mata kuliah Data Mining di ITS. Tugasnya: mengenali jenis lahan dari satu citra udara.
+TerraTutur merupakan proyek akhir mata kuliah Data Mining di Departemen Teknik Informatika ITS. Tujuan proyek ini adalah **mengklasifikasikan jenis lahan dari satu citra udara**, misalnya bandara, lahan pertanian, permukiman padat, atau pelabuhan, dengan total 31 kelas.
 
-## Datanya
+Dataset yang kami gunakan tidak hanya berisi citra. Setiap citra juga disertai lima kalimat deskripsi yang ditulis oleh manusia. Oleh karena itu, kami ingin mengetahui apakah informasi dari teks dapat membantu model citra menghasilkan prediksi yang lebih tepat.
 
-Kami memakai dataset RSICD. Isinya 10.921 citra berukuran 224 × 224 piksel dalam 31 jenis lahan, dengan 54.605 caption yang ditulis manusia, rata-rata lima per citra. Data dibagi menjadi 8.734 citra latih, 1.094 validasi, dan 1.093 uji.
+<Stats>
+  <Stat value="10.921" label="citra udara berukuran 224 × 224 piksel" />
+  <Stat value="31" label="kelas jenis lahan" />
+  <Stat value="54.605" label="caption yang ditulis manusia" />
+  <Stat value="0,9216" label="F1 makro model final pada data uji" />
+</Stats>
 
-![Contoh citra dan caption manusianya](/notebook/contoh-citra-dan-caption.webp)
+## Dataset
 
-Jumlah citra per kelas tidak seimbang. Kelas terkecil, gereja, punya 240 citra, sedangkan kelas terbesar, lapangan olahraga, punya 661. Karena itu kami memakai F1 makro sebagai ukuran utama, bukan hanya akurasi.
+Kami menggunakan **RSICD (Remote Sensing Image Captioning Dataset)** yang diperkenalkan oleh Lu dkk. (2017) dan tersedia secara publik di [repositori GitHub RSICD_optimal](https://github.com/201528014227051/RSICD_optimal).
 
-![Jumlah citra per jenis lahan](/notebook/eda-distribusi-kelas.webp)
+<DatasetCard />
 
-## Kenapa dua jalur
+Pembagian data mengikuti split resmi, yaitu 8.734 citra latih, 1.094 citra validasi, dan 1.093 citra uji. Data uji hanya digunakan pada tahap pelaporan hasil.
 
-Citra saja kadang membingungkan. Permukiman padat dan kawasan komersial bisa terlihat mirip dari atas. Caption manusia membawa informasi lain, misalnya kata "factory" atau "ships". Jadi kami membuat dua jalur yang menilai terpisah.
+![Contoh citra beserta caption yang ditulis manusia](/notebook/contoh-citra-dan-caption.webp)
 
-1. Jalur citra memakai MobileNetV3 yang sebagian blok akhirnya dilatih ulang.
-2. Jalur teks memakai MobileNetV3 beku untuk mencari citra latih yang mirip, mengambil caption mereka, lalu menilainya dengan TF-IDF dan regresi logistik.
+Jumlah citra per kelas tidak seimbang. Kelas terkecil, yaitu church, memiliki 240 citra, sedangkan kelas terbesar, yaitu playfields, memiliki 661 citra. Karena itu, **F1 makro** digunakan sebagai ukuran utama karena memberikan bobot yang sama untuk setiap kelas.
 
-Hasil kedua jalur digabung dengan voting berbobot. Bobot citra yang terpilih adalah 0,65.
+## Caption untuk Citra Baru
 
-## Jaga-jaga soal kebocoran
+Caption manusia hanya tersedia untuk citra di dalam dataset. Pada saat aplikasi digunakan, pengguna hanya mengunggah citra tanpa deskripsi. Untuk mengatasi hal ini, kami menggunakan metode **retrieval caption**. Sistem mencari tiga citra latih yang paling mirip dengan citra baru, lalu mengambil caption dari ketiga citra tersebut sebagai masukan untuk model teks.
 
-Caption yang dipakai jalur teks pada saat uji bukan caption citra itu sendiri. Kami memeriksa kebocoran label di notebook, dan hasilnya ada di catatan skenario berikutnya.
+## Alur Model
 
-![Pemeriksaan kebocoran label pada caption](/notebook/eda-kebocoran-label.webp)
+Model final terdiri atas dua jalur yang berjalan bersamaan, kemudian hasilnya digabungkan.
+
+<Steps>
+  <Step title="Input citra">Pengguna mengunggah satu citra udara. Citra diubah ukurannya menjadi 224 × 224 piksel dan dinormalisasi sesuai bobot ImageNet.</Step>
+  <Step title="Jalur citra">MobileNetV3 dengan fine-tuning parsial memprediksi probabilitas untuk 31 kelas.</Step>
+  <Step title="Jalur teks">MobileNetV3 beku mencari tiga citra latih yang paling mirip. Caption ketiga citra tersebut dibersihkan, diubah menjadi fitur TF-IDF, lalu diklasifikasikan dengan Logistic Regression.</Step>
+  <Step title="Weighted voting">Probabilitas kedua jalur digabungkan dengan bobot 0,65 untuk citra dan 0,35 untuk teks.</Step>
+  <Step title="Hasil prediksi">Kelas dengan probabilitas gabungan tertinggi menjadi jenis lahan hasil prediksi.</Step>
+</Steps>
+
+<Callout type="tip" title="Alasan penggunaan dua MobileNetV3">
+  MobileNetV3 pertama dilatih ulang sebagian agar lebih akurat dalam memprediksi kelas. MobileNetV3 kedua dibiarkan beku karena hanya digunakan untuk mencari citra yang mirip, dan bank fitur untuk pencarian tersebut dibuat dari model beku.
+</Callout>
+
+## Susunan Tulisan
+
+Tulisan berikutnya membahas ringkasan kelima skenario pengujian, hasil eksplorasi data, pembahasan setiap skenario secara lebih rinci, serta hasil akhir model final yang digunakan pada aplikasi.
