@@ -5,7 +5,27 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { MapTrifold } from "@phosphor-icons/react";
 import { Container, SectionHeading } from "./ui";
-import { classNameId } from "@/lib/classes";
+import { classNameEn } from "@/lib/home-classes";
+
+const HOME_PHOTOS: Record<string, string> = {
+  farmland: "/home/dan-meyers-0AgtPoAARtE-unsplash.jpg",
+  port: "/home/albert-stoynov-oL3wEM0JEwQ-unsplash.jpg",
+  forest: "/home/irina-iriser-2Y4dE8sdhlc-unsplash.jpg",
+  beach: "/home/rowan-heuvel-U6t80TWJ1DM-unsplash.jpg",
+  industrial: "/home/patrick-hendry-6xeDIZgoPaw-unsplash.jpg",
+  storagetanks: "/home/johan-putter-1lyJZN_8DjI-unsplash.jpg",
+  bridge: "/home/wes-hicks-GlIoShgt2PQ-unsplash.jpg",
+  river: "/home/azimbek-assarov-IWHcZWkIQxU-unsplash.jpg",
+  desert: "/home/ganapathy-kumar-L75D18aVal8-unsplash.jpg",
+  airport: "/home/anna-gru-EzTGFKfEdmM-unsplash.jpg",
+  school: "/home/erika-fletcher-MZxqc6n9qCw-unsplash.jpg",
+  baseballfield: "/home/joshua-peacock-aMuXhFkbxEw-unsplash.jpg",
+  playground: "/home/brett-jordan-MLlyFSXH9J4-unsplash.jpg",
+};
+
+function getHomePhoto(key: string) {
+  return HOME_PHOTOS[key] ?? `/photos/${key}.webp`;
+}
 
 const ITEMS = [
   { key: "farmland", note: "Petak-petak tanaman yang tersusun rapi, sering dibatasi jalan atau saluran air." },
@@ -44,12 +64,12 @@ export function HomeGallery() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
             >
-              <Image src={`/photos/${it.key}.webp`} alt="" fill sizes="(min-width:1152px) 1100px, 100vw" className="object-cover" />
+              <Image src={getHomePhoto(it.key)} alt="" fill sizes="(min-width:1152px) 1100px, 100vw" className="object-cover" />
             </motion.div>
           </AnimatePresence>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
           <div className="absolute inset-x-5 bottom-5 max-w-md text-white md:inset-x-8 md:bottom-7">
-            <p className="text-xl font-medium md:text-2xl">{classNameId(it.key)}</p>
+            <p className="text-xl font-medium md:text-2xl">{classNameEn(it.key)}</p>
             <p className="mt-1.5 text-sm font-light text-white/90 md:text-base">{it.note}</p>
           </div>
         </div>
@@ -59,14 +79,20 @@ export function HomeGallery() {
               key={x.key}
               role="tab"
               aria-selected={idx === i}
-              aria-label={classNameId(x.key)}
+              aria-label={classNameEn(x.key)}
               onClick={() => setI(idx)}
               className={`relative h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-lg transition-all duration-300 md:h-14 md:w-20 ${
                 idx === i ? "ring-2 ring-accent ring-offset-2" : "opacity-60 hover:opacity-100"
               }`}
             >
-              <Image src={`/photos/${x.key}.webp`} alt="" fill sizes="112px" className="object-cover" />
-            </button>
+              <Image
+                src={getHomePhoto(x.key)}
+                alt=""
+                fill
+                sizes="112px"
+                className="object-cover"
+              />
+              </button>
           ))}
         </div>
         <p className="mt-2 text-xs text-muted">Foto ilustrasi dari permukaan tanah, bukan citra udara dari dataset.</p>

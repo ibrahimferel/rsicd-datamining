@@ -9,23 +9,23 @@ const CARDS = [
     tag: "Computer Vision",
     tone: "text-accent",
     glow: "hover:ring-accent/50 hover:shadow-[0_0_0_4px_rgba(31,122,66,0.08),0_20px_40px_-20px_rgba(31,122,66,0.45)]",
-    text: "MobileNetV3 yang blok akhirnya dilatih ulang membaca citra dan memberi nilai untuk 31 jenis lahan.",
+    text: "MobileNetV3 dengan partial fine-tuning mengekstraksi fitur citra dan menghasilkan probabilitas untuk 31 jenis lahan.",
     img: "/photos/farmland.webp",
   },
   {
     title: "Jalur Teks",
-    tag: "Bahasa Alami",
+    tag: "Natural Language Processing",
     tone: "text-sky",
     glow: "hover:ring-sky/50 hover:shadow-[0_0_0_4px_rgba(59,125,216,0.08),0_20px_40px_-20px_rgba(59,125,216,0.45)]",
-    text: "Citra mirip dicari di data latih. Caption manusianya dinilai dengan TF-IDF dan regresi logistik.",
+    text: "Sistem mencari tiga citra paling mirip dari data training. Caption hasil retrieval kemudian diproses menggunakan TF-IDF dan Logistic Regression.",
     img: "/photos/ricefield.webp",
   },
   {
-    title: "Voting Berbobot",
+    title: "Weighted Voting",
     tag: "Ensemble",
     tone: "text-violet",
     glow: "hover:ring-violet/50 hover:shadow-[0_0_0_4px_rgba(122,92,214,0.08),0_20px_40px_-20px_rgba(122,92,214,0.45)]",
-    text: "Nilai kedua jalur digabung dengan bobot citra 0,65 dan teks 0,35, lalu keluar satu label.",
+    text: "Probabilitas dari kedua jalur digabungkan dengan bobot 65% citra dan 35% teks untuk menghasilkan prediksi akhir.",
     img: "/photos/port.webp",
   },
 ];
@@ -38,7 +38,7 @@ export function HomeHowItWorks() {
           <SectionHeading
             title="Cara Kerja"
             icon={<TreeStructure size={26} weight="light" />}
-            lead="Citra dan teks menilai secara terpisah. Hasil keduanya digabung supaya satu jalur menutupi kelemahan jalur lain."
+            lead="Model citra dan teks menghasilkan prediksi secara terpisah, kemudian keduanya digabungkan melalui ensemble learning."
           />
         </Reveal>
         <div className="mt-8 grid gap-4 md:grid-cols-3">

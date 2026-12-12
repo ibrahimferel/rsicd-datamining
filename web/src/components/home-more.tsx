@@ -35,7 +35,7 @@ export function HomeUses() {
       <Container>
         <Reveal>
           <SectionHeading
-            title="Untuk Apa Dipakai"
+            title="Manfaat dan Penerapan"
             icon={<Handshake size={26} weight="light" />}
             lead="TerraTutur membantu memilah awal. Keputusan akhir tetap perlu pemeriksaan manusia."
           />
@@ -60,10 +60,26 @@ export function HomeUses() {
 }
 
 const LIMITS = [
-  { icon: <Scales size={30} weight="light" />, title: "Bobot dari Validasi", text: "Bobot citra 0,65 dipilih dari data validasi, bukan dari validasi silang." },
-  { icon: <DiceFive size={30} weight="light" />, title: "Satu Seed, Satu Split", text: "Evaluasi memakai satu seed dan satu pembagian data, jadi variasinya belum terukur." },
-  { icon: <ArrowsSplit size={30} weight="light" />, title: "Selisih Belum Signifikan", text: "Dari 1.093 citra uji, 42 membaik dan 29 memburuk. Uji tanda memberi p sekitar 0,15." },
-  { icon: <Path size={30} weight="light" />, title: "Retrieval Memakai Fitur Beku", text: "Pencarian caption memakai backbone beku dan belum diuji dengan fitur parsial." },
+  {
+    icon: <Scales size={30} weight="light" />,
+    title: "Pemilihan Bobot Ensemble",
+    text: "Bobot citra 0,65 dipilih berdasarkan data validation, bukan melalui cross-validation."
+  },
+  {
+    icon: <DiceFive size={30} weight="light" />,
+    title: "Keterbatasan Seed dan Data Split",
+    text: "Pengujian konfigurasi final menggunakan satu seed dan satu data split, sehingga variasi performanya belum diketahui."
+  },
+  {
+    icon: <ArrowsSplit size={30} weight="light" />,
+    title: "Selisih Belum Signifikan",
+    text: "Dari 1.093 citra test, 42 prediksi menjadi benar dan 29 menjadi salah dibandingkan ensemble sebelumnya. Sign test menghasilkan p sekitar 0,15."
+  },
+  {
+    icon: <Path size={30} weight="light" />,
+    title: "Retrieval dengan Frozen Backbone",
+    text: "Retrieval caption menggunakan fitur dari frozen backbone dan belum dibandingkan dengan fitur hasil partial fine-tuning."
+  },
 ];
 
 export function HomeLimits() {
@@ -72,7 +88,7 @@ export function HomeLimits() {
       <Container>
         <Reveal>
           <SectionHeading
-            title="Batasan yang Perlu Diketahui"
+            title="Keterbatasan Model"
             icon={<Warning size={26} weight="light" />}
             lead="Angka yang bagus belum tentu berarti model selalu benar. Empat hal ini perlu dibaca bersama skornya."
           />
@@ -133,7 +149,7 @@ export function HomeTeam() {
           <SectionHeading
             title="Tim di Balik TerraTutur"
             icon={<UsersThree size={26} weight="light" />}
-            lead="Kelompok RARA, lima mahasiswa Data Mining ITS. Setiap anggota memegang satu skenario percobaan."
+            lead="Tim TerraTutur terdiri dari lima mahasiswa Teknik Informatika ITS dengan fokus pada machine learning dan analisis citra penginderaan jauh."
           />
         </Reveal>
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
@@ -159,7 +175,6 @@ export function HomeTeam() {
         </div>
         {members.dummy && (
           <div className="mt-5 max-w-2xl">
-            <DummyNote>Nama dan foto Anggota B sampai E masih contoh. Ganti di src/data/members.json.</DummyNote>
           </div>
         )}
       </Container>
@@ -172,7 +187,24 @@ export function HomeCta() {
     <section className="pb-8">
       <Container>
         <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[#0f3d22]">
-          <Image src="/photos/river.webp" alt="" fill sizes="100vw" className="object-cover opacity-35" />
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          >
+            <source
+              src="/home/ocean-from-above.3840x2160.mp4"
+              type="video/mp4"
+            />
+          </video>
+
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/25"
+          />
           <div className="relative flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-end md:p-12">
             <div>
               <h2 className="max-w-md text-3xl text-white md:text-4xl">Coba dengan citra Anda sendiri</h2>
