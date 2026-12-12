@@ -1,0 +1,54 @@
+---
+title: "Skenario 3 dan 4: Praproses Teks, Model Teks, dan Sumber Caption"
+summary: "Tahapan praproses caption, perbandingan lima model teks, dan perbandingan caption manusia, retrieval, serta BLIP."
+date: "2026-12-10"
+status: "Terbit"
+tag: "Skenario"
+order: 5
+cover: "/blog/cover-teks.webp"
+points:
+  - "Model teks digunakan untuk membaca caption yang menyertai citra."
+  - "Praproses D dengan masking nama kelas dipilih untuk menghindari kebocoran label."
+  - "TF-IDF + Logistic Regression dengan caption retrieval digunakan pada jalur teks."
+---
+
+Skenario 3 dan 4 berfokus pada **jalur teks**. Kedua skenario ini menentukan cara caption dibersihkan, model teks yang digunakan, dan sumber caption untuk citra baru pada model final.
+
+## Skenario 3: Praproses Teks
+
+Setiap citra diperlakukan sebagai satu dokumen yang berisi gabungan kelima caption-nya. Empat tahap praproses diuji secara bertingkat dengan model yang sama, yaitu TF-IDF unigram dan bigram dengan Logistic Regression.
+
+<TextPrepExplorer />
+
+Skor tertinggi diperoleh varian B tanpa masking karena 93 persen dokumen masih memuat nama kelas. Setelah masking, F1 makro turun menjadi **0,7752** dan ukuran kosakata berkurang dari 10.041 menjadi 5.830 kata.
+
+![Skor dan ukuran kosakata pada setiap tahap praproses](/notebook/s3-preprocessing-teks.webp)
+
+Kami tetap menggunakan **varian D** pada tahap selanjutnya agar model teks belajar dari konteks caption, bukan dari nama kelas yang tertulis secara langsung.
+
+## Skenario 4 Bagian 1: Model Teks
+
+Dengan caption manusia yang telah melalui masking, lima model teks dibandingkan. Tiga model klasik berbasis TF-IDF, satu BiLSTM yang dilatih dari awal, dan DistilBERT yang di-fine-tune.
+
+<TextModelBars />
+
+**TF-IDF dengan Logistic Regression** memperoleh F1 makro tertinggi, yaitu 0,7752, dengan waktu latih yang jauh lebih singkat dibanding DistilBERT. Model deep learning tidak unggul pada kasus ini, kemungkinan karena dokumen relatif pendek (sekitar 11 token setelah praproses) dan kosakatanya terbatas.
+
+![Perbandingan lima model teks](/notebook/s4-model-teks.webp)
+
+## Skenario 4 Bagian 2: Sumber Caption
+
+Bagian ini menentukan rancangan aplikasi. Pengguna hanya mengunggah citra, sehingga caption harus dihasilkan secara otomatis. Dua pendekatan dibandingkan.
+
+- **Retrieval caption**, yaitu mencari tiga citra latih dengan fitur MobileNetV3 beku yang paling mirip berdasarkan cosine similarity, lalu menggunakan caption dari ketiga citra tersebut.
+- **BLIP**, yaitu model image captioning umum yang menghasilkan kalimat baru dari citra.
+
+<CaptionSourceBars />
+
+Retrieval caption memberikan hasil terbaik dengan F1 makro **0,7836**, sedikit di atas caption manusia karena model dilatih dan diuji dengan jenis caption yang sama. BLIP memperoleh skor rendah karena model tersebut dilatih dengan foto sehari-hari, bukan citra satelit, sehingga kalimat yang dihasilkan terlalu umum.
+
+![Perbandingan sumber caption saat latih dan uji](/notebook/s4-retrieval-vs-manusia.webp)
+
+<Details title="Penanganan retrieval pada data latih">
+  Saat membuat caption retrieval untuk citra latih, citra itu sendiri dikecualikan dari pencarian. Tanpa pengecualian ini, setiap citra akan menemukan dirinya sendiri sebagai citra paling mirip dan menggunakan caption aslinya.
+</Details>

@@ -1,0 +1,60 @@
+---
+title: "Eksplorasi Data RSICD"
+summary: "Hasil eksplorasi label, citra, dan caption, serta temuan kebocoran label yang menentukan tahap praproses teks."
+date: "2026-12-10"
+status: "Terbit"
+tag: "Data"
+order: 3
+cover: "/blog/cover-eksplorasi.webp"
+points:
+  - "Seluruh 10.921 citra berukuran 224 × 224 piksel, tanpa citra rusak maupun duplikat."
+  - "Sebanyak 44,4 persen citra memiliki lima caption yang identik."
+  - "Sebanyak 84,3 persen citra memiliki caption yang menyebut nama kelasnya sendiri, sehingga diperlukan masking."
+---
+
+Sebelum melatih model, kami melakukan eksplorasi data untuk memahami kondisi label, citra, dan caption. Hasil eksplorasi ini menentukan beberapa keputusan pada tahap praproses dan evaluasi. Dataset dapat diunduh melalui [repositori RSICD_optimal](https://github.com/201528014227051/RSICD_optimal).
+
+<DatasetCard />
+
+## Kondisi Citra
+
+Seluruh 10.921 citra memiliki ukuran **224 × 224 piksel** dengan mode warna RGB. Tidak ditemukan file rusak maupun citra duplikat. Oleh karena itu, praproses citra cukup berupa pengubahan ukuran dan normalisasi sesuai bobot ImageNet.
+
+![Satu contoh citra dari setiap kelas](/notebook/contoh-citra-per-kelas.webp)
+
+## Distribusi Kelas
+
+Kelas terbesar memiliki jumlah citra hampir tiga kali kelas terkecil, dengan **rasio 2,75**. Proporsi setiap kelas pada data latih, validasi, dan uji tetap serupa, sehingga split resmi dapat digunakan. Ketidakseimbangan ini menjadi alasan penggunaan F1 makro sebagai ukuran utama.
+
+![Jumlah citra per kelas. Garis merah menunjukkan rata-rata](/notebook/eda-distribusi-kelas.webp)
+
+## Karakteristik Caption
+
+Dataset memiliki 54.605 kalimat dengan rata-rata 11,5 kata per caption. Sebanyak **4.853 citra (44,4 persen) memiliki lima caption yang identik**. Apabila digabungkan tanpa penyaringan, kalimat yang sama akan terhitung berulang kali. Karena itu, salah satu tahap praproses teks adalah menghapus caption duplikat.
+
+![Distribusi panjang caption dan jumlah caption unik per citra](/notebook/eda-panjang-caption.webp)
+
+![Word cloud caption untuk beberapa kelas](/notebook/wordcloud-kelas.webp)
+
+## Kebocoran Label pada Caption
+
+Caption ditulis setelah anotator melihat citra, sehingga caption sering menyebut nama kelasnya secara langsung. Contohnya adalah kalimat "many planes are parked in an <Mark>airport</Mark>".
+
+<Stats>
+  <Stat value="84,3%" label="citra dengan caption yang menyebut nama kelasnya sendiri" />
+  <Stat value="93,2%" label="citra dengan caption yang menyebut nama kelas apa pun" />
+  <Stat value="2.970" label="kosakata unik setelah pembersihan" />
+  <Stat value="792" label="kata yang hanya muncul satu kali" />
+</Stats>
+
+Kondisi ini disebut **kebocoran label**. Model teks dapat memperoleh skor tinggi hanya dengan mengenali nama kelas pada caption, tanpa mempelajari konteks lainnya.
+
+![Persentase caption yang memuat nama kelasnya sendiri per kelas](/notebook/eda-kebocoran-label.webp)
+
+Untuk mengatasi hal tersebut, kami menerapkan **masking**, yaitu mengganti kata yang menyebut nama kelas dengan `masktoken`. Dengan begitu, model teks harus belajar dari kata lain, misalnya plane, runway, dan terminal untuk kelas bandara. Simulasi berikut menunjukkan cara kerja masking.
+
+<MaskingDemo />
+
+<Callout type="info" title="Dampak masking terhadap skor">
+  Pada skenario 3, F1 makro model teks turun dari sekitar 0,95 menjadi 0,78 setelah masking. Skor setelah masking lebih mencerminkan kemampuan model dalam memahami konteks caption.
+</Callout>
