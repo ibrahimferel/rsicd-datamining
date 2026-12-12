@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/site";
 import { Container } from "./ui";
@@ -10,10 +11,7 @@ export function Footer() {
         <div className="md:col-span-4">
           <BrandLockup />
           <p className="mt-5 max-w-xs text-sm text-muted">
-            Mengenali jenis lahan dari satu citra udara, lengkap dengan deskripsi serupa dari data latih.
-          </p>
-          <p className="mt-5 max-w-xs text-sm font-medium text-ink">
-            Prototipe akademik, bukan untuk keputusan operasional.
+            Klasifikasi jenis lahan berdasarkan analisis citra udara dan teks menggunakan pendekatan ensemble learning.
           </p>
         </div>
 
@@ -35,17 +33,17 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li>
               <a href={SITE.repo} target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
-                Repositori GitHub
+                GitHub Repository
               </a>
             </li>
             <li>Institut Teknologi Sepuluh Nopember</li>
-            <li>Mata kuliah Data Mining</li>
-            <li>Kelompok RARA</li>
+            <li>Mata Kuliah Data Mining</li>
+            <li>Tim TerraTutur</li>
           </ul>
         </div>
 
         <div className="md:col-span-3">
-          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Kredit dan privasi</h2>
+          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Referensi dan Privasi</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li>
               Dataset{" "}
@@ -57,14 +55,14 @@ export function Footer() {
             <li>Citra yang Anda unggah dikirim ke server model untuk dianalisis dan tidak disimpan oleh situs ini.</li>
             <li>
               <a href={`${SITE.repo}/issues`} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
-                Hubungi tim lewat GitHub
+                Hubungi Tim melalui GitHub
               </a>
             </li>
           </ul>
         </div>
       </Container>
       <div className="border-t border-line">
-        <Container className="py-5 text-xs text-muted">© 2026 Kelompok RARA, Institut Teknologi Sepuluh Nopember.</Container>
+        <Container className="py-5 text-xs text-muted">© 2026 Tim TerraTutur, Institut Teknologi Sepuluh Nopember.</Container>
       </div>
     </footer>
   );

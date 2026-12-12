@@ -19,8 +19,8 @@
     },
     {
       "id": "c",
-      "name": "Nama Anggota C",
-      "role": "Anggota C",
+      "name": "Devina Balqis Aurora",
+      "role": "NRP 5025241034",
       "work": "S3: variasi preprocessing teks",
       "photo": "/photos/desert.webp",
       "links": []
@@ -35,8 +35,8 @@
     },
     {
       "id": "e",
-      "name": "Nama Anggota E",
-      "role": "Anggota E",
+      "name": "Safa Mashita",
+      "role": "NRP 5025241022",
       "work": "S5: ensemble learning dan deploy",
       "photo": "/photos/river.webp",
       "links": []
