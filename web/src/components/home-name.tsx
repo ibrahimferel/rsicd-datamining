@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion, useInView } from "motion/react";
 import { Globe, ChatCircleText, Sparkle } from "@phosphor-icons/react";
 import TechText from "./tech-text/TechText";
 import { Container, SectionHeading } from "./ui";
@@ -33,6 +33,32 @@ const PARTS = {
 export function HomeName() {
   const [active, setActive] = useState<Key>(null);
   const reduce = useReducedMotion();
+  const typingText = "Arahkan kursor ke salah satu kata.";
+  const [typed, setTyped] = useState("");
+  const typingRef = useRef<HTMLParagraphElement>(null);
+  const isInView = useInView(typingRef, { once: true });
+
+  useEffect(() => {
+    if (!isInView) return;
+
+    if (reduce) {
+      setTyped(typingText);
+      return;
+    }
+
+    let i = 0;
+
+    const timer = setInterval(() => {
+      i++;
+      setTyped(typingText.slice(0, i));
+
+      if (i >= typingText.length) {
+        clearInterval(timer);
+      }
+    }, 100);
+
+    return () => clearInterval(timer);
+  }, [isInView, reduce, typingText]);
   const p = active ? PARTS[active] : null;
 
   const word = (k: "terra" | "tutur") => (
@@ -68,8 +94,21 @@ export function HomeName() {
         <SectionHeading
           title="Tentang Nama dan Logo"
           icon={<Sparkle size={26} weight="light" />}
-          lead="TerraTutur dibangun dari dua kata, sama seperti modelnya dibangun dari dua jalur. Arahkan kursor ke salah satu kata."
+          lead="TerraTutur dibangun dari dua kata, sama seperti modelnya dibangun dari dua jalur."
         />
+
+        <p
+          ref={typingRef}
+          className="mt-2 min-h-7 text-[1.05rem] font-medium text-[#1f7a42]"
+        >
+          {typed}
+          {!reduce && (
+            <span
+              aria-hidden="true"
+              className="ml-1 inline-block h-[1em] w-[8px] translate-y-[2px] bg-[#1f7a42] animate-pulse"
+            />
+          )}
+        </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 md:flex-row">
           {word("terra")}

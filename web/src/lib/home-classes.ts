@@ -1,0 +1,37 @@
+const CLASS_EN: Record<string, string> = {
+  airport: "Airport",
+  bareland: "Bare Land",
+  baseballfield: "Baseball Field",
+  beach: "Beach",
+  bridge: "Bridge",
+  center: "Center",
+  church: "Church",
+  commercial: "Commercial",
+  denseresidential: "Dense Residential",
+  desert: "Desert",
+  farmland: "Farmland",
+  forest: "Forest",
+  industrial: "Industrial",
+  meadow: "Meadow",
+  mediumresidential: "Medium Residential",
+  mountain: "Mountain",
+  park: "Park",
+  parking: "Parking",
+  playfields: "Playfields",
+  playground: "Playground",
+  pond: "Pond",
+  port: "Port",
+  railwaystation: "Railway Station",
+  resort: "Resort",
+  river: "River",
+  school: "School",
+  sparseresidential: "Sparse Residential",
+  square: "Square",
+  stadium: "Stadium",
+  storagetanks: "Storage Tanks",
+  viaduct: "Viaduct",
+};
+
+export function classNameEn(key: string): string {
+  return CLASS_EN[key] ?? key;
+}
