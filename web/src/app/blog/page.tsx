@@ -15,7 +15,7 @@ export default function BlogPage() {
     <Container className="pt-32 pb-24">
       <header className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
         <div>
-          <h1 className="text-4xl md:text-6xl">Dokumentasi <span className="text-accent">Proyek</span></h1>
+          <h1 className="text-4xl md:text-6xl">Project <span className="text-accent">Documentation</span></h1>
           <p className="mt-5 max-w-xl text-lg text-muted">
             Kumpulan tulisan mengenai dataset RSICD, lima skenario pengujian, dan hasil model final pada proyek akhir Data Mining
             kami.
