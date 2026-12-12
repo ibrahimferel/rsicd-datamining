@@ -34,7 +34,11 @@ export function Navbar() {
     };
   }, [open]);
 
-  const isActive = (href: string) => !href.includes("#") && pathname.startsWith(href);
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : !href.includes("#") && pathname.startsWith(href);
+      
   const pill = overHero ? "" : "bg-white/80 shadow-soft ring-1 ring-line backdrop-blur-xl";
 
   return (

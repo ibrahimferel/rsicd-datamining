@@ -54,17 +54,17 @@ export function HomeResults() {
       <Container>
         <Reveal>
           <SectionHeading
-            title="Data dan Hasil"
+            title="Dataset dan Hasil Evaluasi"
             icon={<ChartBar size={26} weight="light" />}
-            lead="Semua angka di bawah berasal dari notebook proyek dan diukur pada data uji yang tidak pernah dilihat model saat latihan."
+            lead="Semua angka di bawah berasal dari notebook proyek dan diukur pada data test yang tidak pernah dilihat model saat training."
           />
         </Reveal>
         <div className="mt-10 space-y-5">
           <Row
             title="Dataset RSICD"
-            lead="Citra udara dari berbagai sumber peta daring, masing-masing ditemani lima kalimat deskripsi yang ditulis manusia."
+            lead="Citra udara dari berbagai sumber peta digital, masing-masing ditemani lima kalimat deskripsi yang ditulis manusia."
             features={[
-              { icon: <Images size={22} weight="light" />, title: `${num(DATASET.images)} citra`, text: `${DATASET.classes} jenis lahan, ukuran 224 × 224 piksel. Latih ${num(DATASET.split.train)}, validasi ${num(DATASET.split.val)}, uji ${num(DATASET.split.test)}.` },
+              { icon: <Images size={22} weight="light" />, title: `${num(DATASET.images)} citra`, text: `${DATASET.classes} jenis lahan, ukuran 224 × 224 piksel. Training ${num(DATASET.split.train)}, validation ${num(DATASET.split.val)}, test ${num(DATASET.split.test)}.` },
               { icon: <ChatText size={22} weight="light" />, title: `${num(DATASET.captions)} caption`, text: "Kalimat bahasa Inggris yang menjadi bahan jalur teks." },
             ]}
             media={
@@ -76,11 +76,11 @@ export function HomeResults() {
           />
           <Row
             reverse
-            title="Skor Model Final"
+            title="Performa Model Final"
             lead="Tiga versi pipeline diuji pada 1.093 citra yang sama. Versi final 2a dipakai di halaman Produk."
             features={[
-              { icon: <Target size={22} weight="light" />, title: "F1 makro 0,9216", text: "Ukuran utama, karena jumlah citra antarkelas tidak seimbang." },
-              { icon: <CheckCircle size={22} weight="light" />, title: "Akurasi 0,9231", text: "Sekitar 92 dari 100 citra uji diberi label yang benar." },
+              { icon: <Target size={22} weight="light" />, title: "Macro-F1 0,9216", text: "Ukuran utama, karena jumlah citra antarkelas tidak seimbang." },
+              { icon: <CheckCircle size={22} weight="light" />, title: "Akurasi 0,9231", text: "Sekitar 92 dari 100 citra test diberi label yang benar." },
             ]}
             extra={
               <ul className="mt-8 space-y-3 border-t border-line pt-6">
@@ -100,8 +100,8 @@ export function HomeResults() {
             }
             media={
               <figure>
-                <Image src="/notebook/s5-pemilihan-ensemble-2.webp" alt="Matriks kebingungan pada data uji" width={985} height={889} className="h-auto w-full rounded-[var(--radius-inner)] ring-1 ring-line" />
-                <figcaption className="mt-2 text-xs text-muted">Matriks kebingungan milik pipeline resmi (backbone beku, voting D), bukan versi final 2a.</figcaption>
+                <Image src="/notebook/s5-pemilihan-ensemble-2.webp" alt="Confusion Matrix pada data test" width={985} height={889} className="h-auto w-full rounded-[var(--radius-inner)] ring-1 ring-line" />
+                <figcaption className="mt-2 text-xs text-muted">Confusion Matrix milik pipeline resmi (frozen backbone, weighted voting), bukan versi final 2a.</figcaption>
               </figure>
             }
           />
