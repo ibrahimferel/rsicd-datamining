@@ -9,10 +9,12 @@ export const DATASET = {
   captionLeakOwn: 84.3,
 };
 
+/** Skor beberapa konfigurasi pada data test yang sama (notebook rsicd-data-mining.ipynb). */
 export const PIPELINES = [
-  { name: "Sebelum revisi", detail: "Pipeline awal proyek", f1: 0.8939, acc: 0.8966, final: false },
-  { name: "Resmi", detail: "Backbone beku + voting D", f1: 0.9085, acc: 0.9113, final: false },
-  { name: "Final 2a", detail: "Citra parsial + retrieval beku + voting berbobot", f1: 0.9216, acc: 0.9231, final: true },
+  { name: "MobileNetV3 frozen", detail: "Image only, tanpa teks", f1: 0.9011, acc: 0.9030, final: false },
+  { name: "Weighted voting, frozen backbone", detail: "MobileNetV3 frozen + retrieval caption", f1: 0.9085, acc: 0.9113, final: false },
+  { name: "MobileNetV3 partial fine-tuning", detail: "Image only, tanpa teks", f1: 0.9147, acc: 0.9177, final: false },
+  { name: "Model final", detail: "Partial fine-tuning + retrieval caption, weighted voting", f1: 0.9216, acc: 0.9231, final: true },
 ];
 
 export const FINAL = { f1: 0.9216, acc: 0.9231, wImg: 0.65 };

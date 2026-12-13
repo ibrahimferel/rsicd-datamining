@@ -28,21 +28,7 @@ export function Footer() {
           </ul>
         </nav>
 
-        <div className="md:col-span-3">
-          <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Proyek</h2>
-          <ul className="mt-4 space-y-2.5 text-sm text-muted">
-            <li>
-              <a href={SITE.repo} target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
-                GitHub Repository
-              </a>
-            </li>
-            <li>Institut Teknologi Sepuluh Nopember</li>
-            <li>Mata Kuliah Data Mining</li>
-            <li>Tim TerraTutur</li>
-          </ul>
-        </div>
-
-        <div className="md:col-span-3">
+        <div className="md:col-span-4 md:col-start-9">
           <h2 className="font-sans text-sm font-medium tracking-normal text-ink">Referensi dan Privasi</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li>

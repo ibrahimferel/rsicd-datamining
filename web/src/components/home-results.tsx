@@ -77,7 +77,7 @@ export function HomeResults() {
           <Row
             reverse
             title="Performa Model Final"
-            lead="Tiga versi pipeline diuji pada 1.093 citra yang sama. Versi final 2a dipakai di halaman Produk."
+            lead="Empat konfigurasi diuji pada 1.093 citra test yang sama. Model final menggabungkan MobileNetV3 partial fine-tuning dengan retrieval caption melalui weighted voting, dan dipakai di halaman Produk."
             features={[
               { icon: <Target size={22} weight="light" />, title: "Macro-F1 0,9216", text: "Ukuran utama, karena jumlah citra antarkelas tidak seimbang." },
               { icon: <CheckCircle size={22} weight="light" />, title: "Akurasi 0,9231", text: "Sekitar 92 dari 100 citra test diberi label yang benar." },
@@ -91,17 +91,17 @@ export function HomeResults() {
                       <span className="font-mono text-xs text-muted">F1 {fmt(p.f1)}</span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]">
-                      <div className={`h-full rounded-full ${p.final ? "bg-accent" : "bg-ink/25"}`} style={{ width: `${((p.f1 - 0.85) / 0.08) * 100}%` }} />
+                      <div className={`h-full rounded-full ${p.final ? "bg-accent" : "bg-ink/25"}`} style={{ width: `${((p.f1 - 0.89) / 0.035) * 100}%` }} />
                     </div>
                   </li>
                 ))}
-                <li className="text-xs text-muted">Batang dimulai dari F1 0,85 supaya selisihnya terlihat.</li>
+                <li className="text-xs text-muted">Macro-F1 pada data test. Batang dimulai dari 0,89 supaya selisihnya terlihat.</li>
               </ul>
             }
             media={
               <figure>
                 <Image src="/notebook/s5-pemilihan-ensemble-2.webp" alt="Confusion Matrix pada data test" width={985} height={889} className="h-auto w-full rounded-[var(--radius-inner)] ring-1 ring-line" />
-                <figcaption className="mt-2 text-xs text-muted">Confusion Matrix milik pipeline resmi (frozen backbone, weighted voting), bukan versi final 2a.</figcaption>
+                <figcaption className="mt-2 text-xs text-muted">Confusion matrix weighted voting dengan frozen backbone pada data test.</figcaption>
               </figure>
             }
           />
