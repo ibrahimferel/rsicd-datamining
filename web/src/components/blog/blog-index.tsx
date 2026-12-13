@@ -49,38 +49,8 @@ export function BlogIndex({ posts }: { posts: PostMeta[] }) {
 
   return (
     <>
-      {/* Urutan baca */}
-      <section aria-labelledby="urutan" className="mt-14">
-        <h2 id="urutan" className="text-sm font-medium text-muted">Urutan bacaan yang disarankan</h2>
-        <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((p, i) => (
-            <li key={p.slug}>
-              <Link
-                href={`/blog/${p.slug}`}
-                className="group flex h-full items-center gap-3 rounded-[var(--radius-inner)] bg-surface p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-accent/40"
-              >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 font-mono text-xs transition-colors group-hover:bg-accent group-hover:text-on-accent">
-                  {i + 1}
-                </span>
-                <span className="text-sm leading-snug">{p.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Lima skenario */}
-      <section aria-labelledby="skenario" className="mt-16">
-        <h2 id="skenario" className="text-2xl md:text-3xl">Ringkasan Skenario Pengujian</h2>
-        <p className="mt-2 max-w-2xl text-muted">
-          Setiap kartu memuat tujuan, cara pengujian, hasil utama, dan keputusan dari satu skenario. Klik gambar output notebook untuk
-          memperbesarnya.
-        </p>
-        <ScenarioCarousel />
-      </section>
-
       {/* Filter */}
-      <div className="sticky top-16 z-10 -mx-2 mt-14 flex flex-col gap-3 bg-bg/85 px-2 py-3 backdrop-blur-md md:flex-row md:items-center md:justify-between">
+      <div className="sticky top-16 z-10 -mx-2 mt-10 flex flex-col gap-3 bg-bg/85 px-2 py-3 backdrop-blur-md md:flex-row md:items-center md:justify-between">
         <div role="group" aria-label="Saring kategori" className="flex flex-wrap gap-2">
           {tags.map((t) => (
             <button
@@ -168,6 +138,17 @@ export function BlogIndex({ posts }: { posts: PostMeta[] }) {
           </button>
         </div>
       )}
+
+      {/* Lima skenario */}
+      <section aria-labelledby="skenario" className="mt-24 border-t border-line pt-16">
+        <h2 id="skenario" className="text-2xl md:text-3xl">Ringkasan Skenario Pengujian</h2>
+        <p className="mt-2 max-w-2xl text-muted">
+          Setiap kartu memuat tujuan, cara pengujian, hasil utama, dan keputusan dari satu skenario. Klik gambar output notebook untuk
+          memperbesarnya.
+        </p>
+        <ScenarioCarousel />
+      </section>
+
     </>
   );
 }
