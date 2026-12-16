@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { UploadSimple, ArrowCounterClockwise, Copy, DownloadSimple, WarningCircle } from "@phosphor-icons/react";
 import type { ApiError, LabelProb, PredictResponse } from "@/lib/types";
-import { classNameId } from "@/lib/classes";
+import { classNameEn } from "@/lib/home-classes";
 import { pct } from "@/lib/format";
 import SlideCommit from "./slide-commit/SlideCommit";
 
@@ -24,9 +24,9 @@ function Bars({ rows, tone }: { rows: LabelProb[]; tone: string }) {
     <ul className="space-y-2.5">
       {rows.map((r) => (
         <li key={r.label}>
-          <div className="mb-1 flex justify-between text-sm">
-            <span className="font-medium">{classNameId(r.label)}</span>
-            <span className="font-mono text-muted">{pct(r.prob)}</span>
+          <div className="mb-1 flex justify-between gap-2 text-sm">
+            <span className="min-w-0 font-medium wrap-break-word">{classNameEn(r.label)}</span>
+            <span className="shrink-0 font-mono text-muted">{pct(r.prob)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-ink/[0.07]">
             <motion.div
@@ -233,9 +233,12 @@ export function Predictor() {
                   disabled={busy}
                   onClick={() => pickSample(k)}
                   className="group relative aspect-square overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line transition-transform duration-300 active:scale-95 disabled:opacity-50"
-                  aria-label={`Coba contoh ${classNameId(k)}`}
+                  aria-label={`Coba contoh ${classNameEn(k)}`}
                 >
                   <Image src={`/classes/${k}.png`} alt="" draggable={false} fill sizes="120px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <span className="absolute inset-x-0 bottom-0 bg-ink/90 px-1 py-1 text-xs leading-tight font-medium text-white wrap-break-word">
+                    {classNameEn(k)}
+                  </span>
                 </button>
               ))}
             </div>
@@ -262,7 +265,7 @@ export function Predictor() {
         <img src={st.preview} alt="Citra yang dianalisis" className="w-full rounded-[var(--radius-card)] bg-surface-2 object-contain ring-1 ring-line" />
         <div className="rounded-[var(--radius-card)] bg-accent p-6 text-on-accent">
           <p className="text-sm opacity-85">Jenis lahan</p>
-          <p className="mt-1 font-display text-4xl font-extrabold leading-tight">{classNameId(r.label)}</p>
+          <p className="mt-1 font-display text-4xl font-extrabold leading-tight wrap-break-word">{classNameEn(r.label)}</p>
           <p className="mt-2 font-mono text-sm opacity-90">Keyakinan {pct(r.confidence)}</p>
         </div>
         <button
