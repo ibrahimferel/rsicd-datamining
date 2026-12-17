@@ -8,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 const description =
   "Rangkuman wawancara dengan mahasiswa Perencanaan Wilayah dan Kota setelah mencoba TerraTutur dalam mengklasifikasikan jenis lahan melalui citra udara.";
 
-export const metadata: Metadata = { title: "Rating", description };
+export const metadata: Metadata = { title: "Review", description };
 
 const suggestions = [
   {

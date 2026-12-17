@@ -1,6 +1,6 @@
 import Image from "next/image";
 import {
-  Handshake, Plant, BookOpenText, GithubLogo, Warning, Scales, DiceFive, ArrowsSplit, Path, Wrench, UsersThree,
+  Handshake, Plant, BookOpenText, GithubLogo, Wrench, UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 import { Container, SectionHeading, ButtonLink, DummyNote } from "./ui";
 import { Reveal } from "./reveal";
@@ -50,58 +50,6 @@ export function HomeUses() {
                 <div className="mt-8">
                   <ButtonLink href={u.href} variant="outline" external={u.href.startsWith("http")}>{u.cta}</ButtonLink>
                 </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-const LIMITS = [
-  {
-    icon: <Scales size={30} weight="light" />,
-    title: "Pemilihan Bobot Ensemble",
-    text: "Bobot citra 0,65 dipilih berdasarkan data validation, bukan melalui cross-validation."
-  },
-  {
-    icon: <DiceFive size={30} weight="light" />,
-    title: "Keterbatasan Seed dan Data Split",
-    text: "Pengujian konfigurasi final menggunakan satu seed dan satu data split, sehingga variasi performanya belum diketahui."
-  },
-  {
-    icon: <ArrowsSplit size={30} weight="light" />,
-    title: "Selisih Belum Signifikan",
-    text: "Dari 1.093 citra test, 42 prediksi menjadi benar dan 29 menjadi salah dibandingkan ensemble sebelumnya. Sign test menghasilkan p sekitar 0,15."
-  },
-  {
-    icon: <Path size={30} weight="light" />,
-    title: "Retrieval dengan Frozen Backbone",
-    text: "Retrieval caption menggunakan fitur dari frozen backbone dan belum dibandingkan dengan fitur hasil partial fine-tuning."
-  },
-];
-
-export function HomeLimits() {
-  return (
-    <section className="py-24 md:py-28">
-      <Container>
-        <Reveal>
-          <SectionHeading
-            title="Keterbatasan Model"
-            icon={<Warning size={26} weight="light" />}
-            lead="Angka yang bagus belum tentu berarti model selalu benar. Empat hal ini perlu dibaca bersama skornya."
-          />
-        </Reveal>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
-          {LIMITS.map((l, i) => (
-            <Reveal key={l.title} delay={(i % 2) * 0.06}>
-              <article className="flex h-full items-start justify-between gap-6 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-line">
-                <div>
-                  <h3 className="text-lg">{l.title}</h3>
-                  <p className="mt-3 text-sm font-light leading-relaxed text-muted">{l.text}</p>
-                </div>
-                <span className="shrink-0 text-accent">{l.icon}</span>
               </article>
             </Reveal>
           ))}

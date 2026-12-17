@@ -4,7 +4,7 @@ import { HomeName } from "@/components/home-name";
 import { HomeDemo } from "@/components/home-demo";
 import { HomeResults } from "@/components/home-results";
 import { HomeGallery } from "@/components/home-gallery";
-import { HomeUses, HomeLimits, HomeTools, HomeTeam, HomeCta } from "@/components/home-more";
+import { HomeUses, HomeTools, HomeTeam, HomeCta } from "@/components/home-more";
 
 export default function Home() {
   return (
@@ -16,7 +16,6 @@ export default function Home() {
       <HomeResults />
       <HomeGallery />
       <HomeUses />
-      <HomeLimits />
       <HomeTools />
       <HomeTeam />
       <HomeCta />
